@@ -1,0 +1,1713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>ClipFlow AI — 9:16 Short-Form Video Studio</title>
+<style>
+  :root {
+    --bg: #0b0f19;
+    --card: #131926;
+    --card2: #0f1420;
+    --panel: #1a2234;
+    --border: #1e293b;
+    --border-hi: #334155;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --blue: #3b82f6;
+    --purple: #8b5cf6;
+    --green: #10b981;
+    --red: #ef4444;
+    --amber: #f59e0b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+    line-height: 1.4;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .hidden { display: none !important; }
+  button {
+    font: inherit; color: inherit; cursor: pointer; border: none; background: none;
+    transition: background 0.15s, border-color 0.15s, transform 0.1s, opacity 0.15s;
+  }
+  button:disabled { opacity: 0.42; cursor: not-allowed; }
+  button:active:not(:disabled) { transform: scale(0.97); }
+  input, select, textarea {
+    font: inherit; color: var(--text); background: var(--card2);
+    border: 1px solid var(--border-hi); border-radius: 8px; outline: none;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--blue); }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border-hi); border-radius: 99px; }
+
+  /* Header */
+  header {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(11, 15, 25, 0.96); backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border); padding: 10px 14px;
+  }
+  .hdr-wrap { max-width: 1500px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px; }
+  .hdr-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .logo {
+    width: 34px; height: 34px; border-radius: 9px; flex-shrink: 0;
+    background: linear-gradient(135deg, var(--blue), var(--purple));
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 14px; color: #fff;
+  }
+  .brand h1 { font-size: 15px; font-weight: 800; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .brand h1 span.accent { color: var(--blue); }
+  .brand p { font-size: 11px; color: var(--muted); }
+  .status-pill {
+    font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 99px;
+    background: rgba(245, 158, 11, 0.16); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.45);
+  }
+  .status-pill.ready {
+    background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.45);
+  }
+  .status-pill.err {
+    background: rgba(239, 68, 68, 0.2); color: #fca5a5; border-color: rgba(239, 68, 68, 0.5);
+  }
+
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .row-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+
+  /* Buttons */
+  .btn {
+    padding: 8px 12px; border-radius: 9px; font-size: 12px; font-weight: 700;
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px; white-space: nowrap;
+  }
+  .btn-sm { padding: 6px 10px; font-size: 11px; border-radius: 7px; }
+  .btn-blue { background: linear-gradient(135deg, var(--blue), #2563eb); color: #fff; }
+  .btn-purple { background: linear-gradient(135deg, #ec4899, var(--purple), var(--blue)); color: #fff; }
+  .btn-green { background: var(--green); color: #052e16; font-weight: 800; }
+  .btn-sec { background: var(--panel); border: 1px solid var(--border-hi); color: var(--text); }
+  .btn-sec:hover:not(:disabled) { border-color: var(--blue); }
+  .btn-clear {
+    padding: 5px 10px; border-radius: 7px; font-size: 11px; font-weight: 700;
+    background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.45); color: #fca5a5;
+  }
+  .btn-clear:hover { background: rgba(239, 68, 68, 0.28); }
+  .top-select { padding: 7px 8px; font-size: 11px; font-weight: 600; }
+
+  /* Main Studio Grid */
+  main {
+    flex: 1; max-width: 1500px; width: 100%; margin: 0 auto; padding: 14px;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .studio-grid { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: start; }
+  @media (min-width: 760px) {
+    .studio-grid { grid-template-columns: minmax(340px, 460px) 1fr; }
+  }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+  .card-pad { padding: 14px; }
+
+  /* 6-Tab Navigation (3x2 grid) */
+  .tabs-nav {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+    padding: 8px; background: var(--card2); border-bottom: 1px solid var(--border);
+  }
+  .tab-btn {
+    padding: 9px 4px; border-radius: 8px; font-size: 11px; font-weight: 700;
+    color: var(--muted); border: 1px solid transparent; text-align: center; white-space: nowrap;
+  }
+  .tab-btn:hover { color: var(--text); background: var(--panel); }
+  .tab-btn.active { background: rgba(59, 130, 246, 0.18); color: #93c5fd; border-color: rgba(59, 130, 246, 0.55); }
+  .tab-pane { display: none; padding: 14px; }
+  .tab-pane.active { display: flex; flex-direction: column; gap: 12px; }
+  .tab-hdr { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .tab-hdr h2 { font-size: 14px; font-weight: 800; }
+  .tab-hdr p { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  .sub-box {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .lbl { font-size: 11px; font-weight: 700; color: #dbeafe; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: var(--muted); }
+  .badge {
+    font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px;
+    background: rgba(59, 130, 246, 0.16); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.4);
+    font-variant-numeric: tabular-nums;
+  }
+  .badge-green { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.45); }
+  .badge-amber { background: rgba(245, 158, 11, 0.16); color: #fcd34d; border-color: rgba(245, 158, 11, 0.45); }
+
+  /* Dropzone & Thumbs */
+  .dropzone {
+    border: 2px dashed var(--border-hi); border-radius: 10px; padding: 14px 10px;
+    text-align: center; background: var(--card2); cursor: pointer;
+  }
+  .dropzone:hover, .dropzone.over { border-color: var(--blue); background: var(--panel); }
+  .thumb-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .thumb { position: relative; aspect-ratio: 1/1; border-radius: 8px; overflow: hidden; border: 1px solid var(--border-hi); background: #000; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .thumb-del {
+    position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; border-radius: 50%;
+    background: rgba(0, 0, 0, 0.85); color: #fff; font-size: 13px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .thumb-del:hover { background: var(--red); }
+
+  /* Pills, Sliders, Checkboxes */
+  .pill {
+    padding: 5px 9px; border-radius: 7px; font-size: 11px; font-weight: 700;
+    background: var(--card2); border: 1px solid var(--border-hi); color: var(--muted);
+    display: inline-flex; align-items: center; gap: 5px;
+  }
+  .pill:hover, .pill.active { background: rgba(59, 130, 246, 0.2); border-color: var(--blue); color: #fff; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.4); display: inline-block; }
+  input[type="range"] {
+    -webkit-appearance: none; appearance: none; width: 100%; height: 6px;
+    border: none; border-radius: 99px; background: var(--card2);
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%;
+    background: var(--blue); border: 2px solid #fff; cursor: pointer;
+  }
+  input[type="color"] { width: 34px; height: 26px; padding: 2px; border-radius: 6px; cursor: pointer; }
+  .chk { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; cursor: pointer; user-select: none; }
+  .chk input { width: 16px; height: 16px; accent-color: var(--blue); cursor: pointer; }
+
+  /* Interactive Drag Bars (Duration & Timeline) */
+  .drag-bar { position: relative; height: 28px; display: flex; align-items: center; cursor: ew-resize; touch-action: none; user-select: none; }
+  .drag-track { width: 100%; height: 8px; border-radius: 99px; background: var(--card2); border: 1px solid var(--border-hi); overflow: hidden; }
+  .drag-fill { height: 100%; background: linear-gradient(90deg, var(--blue), var(--purple)); border-radius: 99px; }
+  .drag-thumb {
+    position: absolute; top: 50%; transform: translate(-50%, -50%); width: 18px; height: 18px;
+    border-radius: 50%; background: #fff; border: 3px solid var(--blue); pointer-events: none;
+    box-shadow: 0 0 8px rgba(59, 130, 246, 0.7);
+  }
+  .ticks { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); font-family: monospace; }
+  .dur-list { display: flex; flex-direction: column; gap: 8px; max-height: 360px; overflow-y: auto; }
+  .dur-card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 9px; display: flex; flex-direction: column; gap: 6px; }
+  .dur-card.active { border-color: var(--blue); }
+  .tl-bar { position: relative; height: 26px; background: var(--card2); border: 1px solid var(--border-hi); border-radius: 6px; touch-action: none; user-select: none; overflow: hidden; }
+  .tl-win { position: absolute; top: 0; bottom: 0; background: rgba(59, 130, 246, 0.35); border-top: 2px solid var(--blue); border-bottom: 2px solid var(--blue); cursor: grab; }
+  .tl-h { position: absolute; top: 0; bottom: 0; width: 12px; background: var(--blue); cursor: ew-resize; }
+  .tl-h.l { left: 0; }
+  .tl-h.r { right: 0; }
+
+  /* Captions & Watermark Checkerboard */
+  .cap-list { display: flex; flex-direction: column; gap: 6px; max-height: 200px; overflow-y: auto; }
+  .cap-row { display: grid; grid-template-columns: 52px 52px 1fr 26px; gap: 5px; align-items: center; }
+  .cap-row input { padding: 4px 6px; font-size: 11px; }
+  .log-box {
+    background: #070a12; border: 1px solid var(--border-hi); border-radius: 8px; padding: 7px 9px;
+    font-family: monospace; font-size: 11px; color: #cbd5e1; max-height: 95px; overflow-y: auto;
+  }
+  .wm-checker {
+    position: relative; width: 100%; height: 140px; border-radius: 10px; border: 1px solid var(--border-hi);
+    overflow: hidden; display: flex; align-items: center; justify-content: center;
+    background-color: #161e2e;
+    background-image: linear-gradient(45deg, #243047 25%, transparent 25%), linear-gradient(-45deg, #243047 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #243047 75%), linear-gradient(-45deg, transparent 75%, #243047 75%);
+    background-size: 16px 16px; background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+  }
+  #wmPreviewCanvas { max-width: 100%; max-height: 100%; display: block; cursor: crosshair; }
+
+  /* Right Column: 9:16 Live Preview Studio */
+  .preview-col { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .phone-frame {
+    position: relative; aspect-ratio: 9 / 16; height: 520px; max-height: 540px; width: auto; max-width: 100%;
+    background: #000; border-radius: 20px; overflow: hidden; border: 2px solid var(--border-hi);
+    box-shadow: 0 20px 44px rgba(0, 0, 0, 0.65);
+  }
+  #previewCanvas { width: 100%; height: 100%; display: block; }
+  .empty-ov {
+    position: absolute; inset: 0; background: rgba(11, 15, 25, 0.88);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 20px; gap: 6px;
+  }
+  .ctrl-bar { width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 8px; }
+
+  /* Bottom Full-Width Reels Queue Strip */
+  .queue-strip { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 6px; }
+  .q-card {
+    min-width: 230px; max-width: 250px; flex-shrink: 0;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px; display: flex; flex-direction: column; gap: 7px; cursor: pointer;
+  }
+  .q-card:hover { border-color: var(--border-hi); }
+  .q-card.active { border-color: var(--blue); background: rgba(59, 130, 246, 0.12); }
+  .q-txt { font-size: 12px; font-weight: 600; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+  /* Toast */
+  #toastBox { position: fixed; bottom: 14px; right: 14px; z-index: 10000; display: flex; flex-direction: column; gap: 6px; pointer-events: none; max-width: 340px; }
+  .toast { padding: 9px 13px; border-radius: 9px; font-size: 12px; font-weight: 600; background: var(--panel); color: #fff; border: 1px solid var(--border-hi); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5); }
+  .toast.ok { border-color: var(--green); background: #062c1e; color: #a7f3d0; }
+  .toast.err { border-color: var(--red); background: #361216; color: #fecaca; }
+
+  /* Export Modal: strictly display:none by default */
+  #exportModal {
+    display: none; pointer-events: none; position: fixed; inset: 0; z-index: 9999;
+    background: rgba(5, 8, 15, 0.88); backdrop-filter: blur(8px);
+    align-items: center; justify-content: center; padding: 16px;
+  }
+  #exportModal.open { display: flex; pointer-events: auto; }
+  .modal-card {
+    position: relative; width: 100%; max-width: 420px; background: var(--card);
+    border: 1px solid var(--border-hi); border-radius: 16px; padding: 16px;
+    display: flex; flex-direction: column; gap: 12px; box-shadow: 0 20px 56px rgba(0, 0, 0, 0.75);
+  }
+  .exp-stage { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .exp-canvas-box { width: 168px; height: 298px; border-radius: 12px; overflow: hidden; background: #000; border: 2px solid var(--blue); }
+  #exportCanvas, #verifyVideo { width: 100%; height: 100%; display: block; object-fit: contain; }
+  .exp-video-mount { position: absolute; bottom: 4px; right: 4px; width: 2px; height: 2px; opacity: 0.01; pointer-events: none; }
+  .tele-grid { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .tele-cell { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 7px; text-align: center; }
+  .tele-l { font-size: 10px; color: var(--muted); text-transform: uppercase; }
+  .tele-v { font-size: 12px; font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .prog-track { width: 100%; height: 7px; background: var(--card2); border-radius: 99px; overflow: hidden; }
+  .prog-fill { height: 100%; background: linear-gradient(90deg, var(--blue), var(--green)); width: 0%; transition: width 0.15s; }
+</style>
+</head>
+<body>
+
+<div id="toastBox"></div>
+
+<header>
+  <div class="hdr-wrap">
+    <div class="hdr-row">
+      <div class="brand">
+        <div class="logo">CF</div>
+        <div>
+          <h1>ClipFlow <span class="accent">AI</span> <span id="statusPill" class="status-pill">● Loading...</span></h1>
+          <p id="videoMetaLbl">No video loaded — upload a video or click Load Demo</p>
+        </div>
+      </div>
+      <div class="row-wrap">
+        <button id="uploadVideoBtn" type="button" class="btn btn-sec">📁 Upload Video</button>
+        <button id="loadDemoBtn" type="button" class="btn btn-blue">🎬 Load Demo</button>
+        <input id="videoFileInput" type="file" accept="video/*" class="hidden" />
+      </div>
+    </div>
+    <div class="hdr-row">
+      <div class="row-wrap">
+        <select id="qualitySel" class="top-select">
+          <option value="720" selected>720×1280 30fps Smooth</option>
+          <option value="1080">1080×1920 Full HD</option>
+        </select>
+        <select id="formatSel" class="top-select">
+          <option value="auto" selected>Auto MP4/WebM</option>
+          <option value="webm">WebM VP8</option>
+        </select>
+      </div>
+      <div class="row-wrap">
+        <button id="clipAllBtn" type="button" class="btn btn-blue">⚡ 1-Click Clip All</button>
+        <button id="smartHookBtn" type="button" class="btn btn-purple">✨ AI Smart Hook Clip</button>
+        <button id="exportAllBtn" type="button" class="btn btn-green" disabled>Export All Reels</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="studio-grid">
+    <!-- LEFT COLUMN: 6-TAB CONTROL PANEL -->
+    <section class="card">
+      <div id="tabsNav" class="tabs-nav">
+        <button type="button" class="tab-btn active" data-tab="rules">Rules AI</button>
+        <button type="button" class="tab-btn" data-tab="duration">Duration</button>
+        <button type="button" class="tab-btn" data-tab="text">Text</button>
+        <button type="button" class="tab-btn" data-tab="captions">Captions</button>
+        <button type="button" class="tab-btn" data-tab="background">Background</button>
+        <button type="button" class="tab-btn" data-tab="watermark">Watermark</button>
+      </div>
+
+      <!-- TAB 1: RULES AI -->
+      <div id="pane-rules" class="tab-pane active">
+        <div class="tab-hdr">
+          <div><h2>Campaign Rules AI</h2><p>Upload, drop, or Ctrl+V paste multiple screenshots</p></div>
+          <button id="clearRulesBtn" type="button" class="btn-clear">Clear</button>
+        </div>
+        <div id="rulesDrop" class="dropzone">
+          <input id="rulesInput" type="file" accept="image/*" multiple class="hidden" />
+          <div style="font-size:12px;font-weight:700;">Click to upload 1+ screenshots, drop, or Ctrl+V</div>
+          <div class="mono" style="margin-top:3px;">Appends screenshots without overwriting</div>
+        </div>
+        <div id="rulesGalWrap" class="sub-box hidden">
+          <div class="row">
+            <span id="rulesCount" class="badge">0 screenshots</span>
+            <button id="addMoreRulesBtn" type="button" class="btn btn-sec btn-sm">+ Add More</button>
+          </div>
+          <div id="rulesThumbs" class="thumb-grid"></div>
+        </div>
+        <button id="analyzeRulesBtn" type="button" class="btn btn-blue" disabled>Analyze Campaign Rules</button>
+        <div id="rulesOut" class="sub-box hidden">
+          <div class="row">
+            <span class="lbl" style="color:var(--green);">Parsed Campaign Rules</span>
+            <button id="applyRulesBtn" type="button" class="btn btn-green btn-sm">Apply Rules &amp; Hooks</button>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 80px;gap:6px;">
+            <input id="ruleStyleIn" type="text" placeholder="Hook style" style="padding:5px 7px;font-size:11px;" />
+            <input id="ruleDurIn" type="number" min="1" max="30" placeholder="8" style="padding:5px 7px;font-size:11px;" />
+          </div>
+          <input id="rulePacingIn" type="text" placeholder="Pacing" style="padding:5px 7px;font-size:11px;" />
+          <ul id="ruleHooksUl" style="list-style:none;display:flex;flex-direction:column;gap:4px;font-size:11px;"></ul>
+        </div>
+      </div>
+
+      <!-- TAB 2: DURATION (1.0s - 30.0s DRAG BARS) -->
+      <div id="pane-duration" class="tab-pane">
+        <div class="tab-hdr">
+          <div><h2>Duration &amp; Drag Bars</h2><p>Drag any bar from 1.0s to 30.0s (auto-loops if longer)</p></div>
+          <button id="clearDurBtn" type="button" class="btn-clear">Clear</button>
+        </div>
+        <div class="sub-box">
+          <div class="row"><span class="lbl">Global Default Duration</span><span id="gDurBadge" class="badge">8.0s / 30s</span></div>
+          <div id="gDurBar" class="drag-bar">
+            <div class="drag-track"><div id="gDurFill" class="drag-fill" style="width:24%;"></div></div>
+            <div id="gDurThumb" class="drag-thumb" style="left:24%;"></div>
+          </div>
+          <div class="ticks"><span>1s</span><span>10s</span><span>20s</span><span>30s</span></div>
+          <div class="row" style="flex-wrap:wrap;">
+            <div id="durPresets" class="row-wrap">
+              <button type="button" class="pill" data-p="5">5s</button>
+              <button type="button" class="pill active" data-p="8">8s</button>
+              <button type="button" class="pill" data-p="12">12s</button>
+              <button type="button" class="pill" data-p="15">15s</button>
+              <button type="button" class="pill" data-p="20">20s</button>
+              <button type="button" class="pill" data-p="30">30s</button>
+            </div>
+          </div>
+          <div class="row">
+            <select id="distModeSel" style="padding:5px 7px;font-size:11px;flex:1;">
+              <option value="even" selected>Evenly Spaced</option>
+              <option value="seq">Sequential</option>
+              <option value="wrap">Wrap-Around</option>
+            </select>
+            <button id="applyGDurBtn" type="button" class="btn btn-blue btn-sm">Apply to All Reels</button>
+          </div>
+        </div>
+        <div class="row"><span class="lbl">Per-Reel Drag Bars</span><span id="durCountBadge" class="badge">0 reels</span></div>
+        <div id="perReelDurList" class="dur-list">
+          <div class="sub-box" style="text-align:center;color:var(--muted);font-size:11px;">Load a video or Demo to adjust reel durations.</div>
+        </div>
+      </div>
+
+      <!-- TAB 3: ON-SCREEN TEXT -->
+      <div id="pane-text" class="tab-pane">
+        <div class="tab-hdr">
+          <div><h2>On-Screen Text &amp; Hooks</h2><p>1 non-empty line = 1 reel (exact N-to-N)</p></div>
+          <button id="clearTextBtn" type="button" class="btn-clear">Clear</button>
+        </div>
+        <div class="row">
+          <span id="textCountBadge" class="badge">0 hooks → 0 reels</span>
+          <button id="genReelsBtn" type="button" class="btn btn-sec btn-sm">Generate Reels</button>
+        </div>
+        <textarea id="hooksTextarea" rows="5" style="width:100%;padding:9px;font-size:12px;resize:vertical;" placeholder="Paste on-screen hooks (1 per line):&#10;* Nobody expected this virtual + real K-pop collab 😳&#10;* Wait until you see the ending 🔥&#10;* This 1-click workflow saves hours 🤯"></textarea>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+          <button id="smartMatchBtn" type="button" class="btn btn-purple btn-sm">🧠 Smart Match Hooks</button>
+          <button id="smartDetectBtn" type="button" class="btn btn-blue btn-sm">✨ AI Auto-Detect Hooks</button>
+        </div>
+        <div class="sub-box">
+          <span class="lbl">White Hook Card Style</span>
+          <div><div class="row"><span class="mono">Font Size</span><span id="cFsVal" class="mono">44px</span></div><input id="cFs" type="range" min="26" max="66" value="44" /></div>
+          <div><div class="row"><span class="mono">Vertical Pos (Y%)</span><span id="cYVal" class="mono">22%</span></div><input id="cY" type="range" min="10" max="34" value="22" /></div>
+          <div><div class="row"><span class="mono">Max Width %</span><span id="cWVal" class="mono">86%</span></div><input id="cW" type="range" min="55" max="94" value="86" /></div>
+          <div><div class="row"><span class="mono">Corner Radius</span><span id="cRVal" class="mono">20px</span></div><input id="cR" type="range" min="8" max="42" value="20" /></div>
+        </div>
+      </div>
+
+      <!-- TAB 4: CAPTIONS -->
+      <div id="pane-captions" class="tab-pane">
+        <div class="tab-hdr">
+          <div><h2>Auto Voice Captions</h2><p>Extracts audio/wav strictly from your video</p></div>
+          <button id="clearCapBtn" type="button" class="btn-clear">Clear</button>
+        </div>
+        <div class="sub-box">
+          <label class="chk"><input id="capShowChk" type="checkbox" checked /> Enable Captions</label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+            <select id="capScopeSel" style="padding:5px;font-size:11px;">
+              <option value="reel" selected>Current Reel (Fast)</option>
+              <option value="full">Full Video</option>
+            </select>
+            <select id="capLangSel" style="padding:5px;font-size:11px;">
+              <option value="Auto" selected>Auto Language</option>
+              <option value="English">English</option>
+              <option value="Hinglish">Hinglish</option>
+              <option value="Hindi">Hindi</option>
+              <option value="Korean">Korean</option>
+              <option value="Spanish">Spanish</option>
+            </select>
+          </div>
+          <select id="capStyleSel" style="padding:5px;font-size:11px;">
+            <option value="white" selected>Viral Bold White + Shadow</option>
+            <option value="yellow">Yellow Highlight Pop</option>
+            <option value="pill">Dark Pill</option>
+          </select>
+        </div>
+        <button id="genCapBtn" type="button" class="btn btn-blue">🎙️ Generate Auto Voice Captions</button>
+        <div id="capLog" class="log-box hidden"></div>
+        <div class="sub-box">
+          <div class="row">
+            <span id="capCntLbl" class="lbl">Captions (0)</span>
+            <button id="addCapBtn" type="button" class="btn btn-sec btn-sm">+ Add Row</button>
+          </div>
+          <div id="capList" class="cap-list">
+            <div class="mono" style="text-align:center;padding:8px;">No captions yet.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 5: BACKGROUND -->
+      <div id="pane-background" class="tab-pane">
+        <div class="tab-hdr">
+          <div><h2>Background Blueness &amp; Blur</h2><p>Applies only to the 9:16 background layer</p></div>
+          <button id="clearBgBtn" type="button" class="btn-clear">Clear</button>
+        </div>
+        <div class="sub-box">
+          <div class="row"><span class="lbl">Background Blueness</span><span id="bgBlueVal" class="badge">0%</span></div>
+          <input id="bgBlue" type="range" min="0" max="100" value="0" />
+          <div class="row" style="margin-top:4px;">
+            <span class="lbl">Quick Blue Presets</span>
+            <div class="row-wrap"><span class="mono">Tint</span><input id="bgColor" type="color" value="#1d4ed8" /></div>
+          </div>
+          <div id="bgPresets" class="row-wrap">
+            <button type="button" class="pill active" data-bp="none">None 0%</button>
+            <button type="button" class="pill" data-bp="ice"><span class="dot" style="background:#38bdf8;"></span>Cool Ice</button>
+            <button type="button" class="pill" data-bp="electric"><span class="dot" style="background:#2563eb;"></span>Electric Blue</button>
+            <button type="button" class="pill" data-bp="navy"><span class="dot" style="background:#1e3a8a;"></span>Deep Navy</button>
+            <button type="button" class="pill" data-bp="midnight"><span class="dot" style="background:#0f172a;"></span>Midnight</button>
+          </div>
+        </div>
+        <div class="sub-box">
+          <div><div class="row"><span class="mono">Background Blurriness</span><span id="bgBlurVal" class="mono">45%</span></div><input id="bgBlur" type="range" min="0" max="100" value="45" /></div>
+          <div><div class="row"><span class="mono">Background Dim</span><span id="bgDimVal" class="mono">45%</span></div><input id="bgDim" type="range" min="0" max="85" value="45" /></div>
+          <div><div class="row"><span class="mono">Background Zoom</span><span id="bgZoomVal" class="mono">115%</span></div><input id="bgZoom" type="range" min="100" max="200" value="115" /></div>
+        </div>
+      </div>
+
+      <!-- TAB 6: WATERMARK & OUTER-ONLY BG REMOVER -->
+      <div id="pane-watermark" class="tab-pane">
+        <div class="tab-hdr">
+          <div><h2>Watermark &amp; BG Remover</h2><p>Outer-only BG removal &amp; lower-center placement</p></div>
+          <button id="clearWmBtn" type="button" class="btn-clear">Clear</button>
+        </div>
+        <div id="wmDrop" class="dropzone">
+          <input id="wmInput" type="file" accept="image/*" class="hidden" />
+          <div style="font-size:12px;font-weight:700;">Click to upload image, drop, or Ctrl+V</div>
+        </div>
+        <div class="row">
+          <button id="sampleWmBtn" type="button" class="btn btn-sec btn-sm">✨ Load Sample Watermark</button>
+          <label class="chk"><input id="wmShowChk" type="checkbox" checked /> Show Watermark</label>
+        </div>
+        <div class="wm-checker">
+          <canvas id="wmPreviewCanvas" width="320" height="136"></canvas>
+          <div id="wmEmptyHint" class="mono" style="position:absolute;pointer-events:none;">Cutout preview (click in Pick Color mode)</div>
+        </div>
+        <div class="sub-box">
+          <div class="row">
+            <span class="lbl">BG Removal Mode</span>
+            <div id="wmPickWrap" class="row-wrap hidden"><span class="mono">Color</span><input id="wmPickColor" type="color" value="#ffffff" /></div>
+          </div>
+          <div id="wmModes" class="row-wrap">
+            <button type="button" class="pill active" data-wm="auto">Smart Auto</button>
+            <button type="button" class="pill" data-wm="white">White BG</button>
+            <button type="button" class="pill" data-wm="black">Black BG</button>
+            <button type="button" class="pill" data-wm="pick">Pick Color</button>
+            <button type="button" class="pill" data-wm="orig">Original</button>
+          </div>
+          <label class="chk" style="color:#93c5fd;"><input id="wmProtectInside" type="checkbox" checked /> Protect Inside White Text (Outer BG Only)</label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;">
+            <label class="chk"><input id="wmCrop" type="checkbox" checked /> Auto-Crop Empty Edges</label>
+            <label class="chk"><input id="wmShadow" type="checkbox" checked /> Soft Drop Shadow</label>
+            <label class="chk"><input id="wmWhite" type="checkbox" /> Force Pure White Logo</label>
+          </div>
+          <div><div class="row"><span class="mono">BG Tolerance</span><span id="wmTolVal" class="mono">38</span></div><input id="wmTol" type="range" min="5" max="140" value="38" /></div>
+          <div><div class="row"><span class="mono">Edge Smoothness</span><span id="wmSmVal" class="mono">20</span></div><input id="wmSm" type="range" min="0" max="80" value="20" /></div>
+        </div>
+        <div class="sub-box">
+          <span class="lbl">Placement &amp; Size (Default: X=50%, Y=75%)</span>
+          <div><div class="row"><span class="mono">Size</span><span id="wmSzVal" class="mono">34%</span></div><input id="wmSz" type="range" min="10" max="90" value="34" /></div>
+          <div><div class="row"><span class="mono">Vertical Position Y</span><span id="wmYVal" class="mono">75%</span></div><input id="wmY" type="range" min="5" max="95" value="75" /></div>
+          <div><div class="row"><span class="mono">Horizontal Position X</span><span id="wmXVal" class="mono">50%</span></div><input id="wmX" type="range" min="5" max="95" value="50" /></div>
+          <div><div class="row"><span class="mono">Opacity</span><span id="wmOpVal" class="mono">95%</span></div><input id="wmOp" type="range" min="10" max="100" value="95" /></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN: LIVE 9:16 PREVIEW STUDIO -->
+    <section class="card card-pad preview-col">
+      <div class="row" style="width:100%;max-width:520px;">
+        <span class="lbl">Live 9:16 Preview Studio</span>
+        <div class="row-wrap">
+          <span id="reelBadge" class="badge">No Reel</span>
+          <span id="scoreBadge" class="badge badge-green hidden">AI 95</span>
+        </div>
+      </div>
+
+      <div class="phone-frame">
+        <canvas id="previewCanvas" width="540" height="960"></canvas>
+        <div id="emptyOverlay" class="empty-ov">
+          <div style="font-size:32px;">🎬</div>
+          <div style="font-size:13px;font-weight:800;">Upload a video or click Load Demo</div>
+          <div class="mono">5-layer 9:16 reel previews here in real time</div>
+        </div>
+      </div>
+
+      <div class="ctrl-bar">
+        <div class="row">
+          <button id="playBtn" type="button" class="btn btn-blue btn-sm">▶ Play</button>
+          <span id="timeLbl" class="mono">0.0s / 0.0s</span>
+          <input id="scrubber" type="range" min="0" max="100" value="0" style="flex:1;" />
+          <button id="muteBtn" type="button" class="btn btn-sec btn-sm">🔊</button>
+        </div>
+        <div class="row">
+          <div class="row-wrap">
+            <button id="prevBtn" type="button" class="btn btn-sec btn-sm" disabled>◀ Prev</button>
+            <button id="nextBtn" type="button" class="btn btn-sec btn-sm" disabled>Next ▶</button>
+          </div>
+          <button id="exportOneBtn" type="button" class="btn btn-green btn-sm" disabled>Export This Reel</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- BOTTOM FULL-WIDTH: GENERATED REELS QUEUE -->
+  <section class="card card-pad">
+    <div class="row" style="margin-bottom:10px;">
+      <div>
+        <span class="lbl" style="font-size:13px;">Generated Reels Queue</span>
+        <span id="queueSub" class="mono" style="margin-left:8px;">0 reels ready</span>
+      </div>
+      <span id="queueCnt" class="badge">0</span>
+    </div>
+    <div id="reelsQueue" class="queue-strip">
+      <div class="mono" style="padding:10px;">Upload a video or click Load Demo to generate reels.</div>
+    </div>
+  </section>
+</main>
+
+<!-- EXPORT STUDIO MODAL (strictly display:none until .open) -->
+<div id="exportModal">
+  <div class="modal-card">
+    <div class="row">
+      <div>
+        <div id="expTitle" style="font-size:14px;font-weight:800;">Export Studio</div>
+        <div id="expSub" class="mono">30fps smooth capture</div>
+      </div>
+      <span id="expBadge" class="badge">720p</span>
+    </div>
+
+    <div id="expLiveStage" class="exp-stage">
+      <div class="exp-canvas-box"><canvas id="exportCanvas" width="720" height="1280"></canvas></div>
+      <div class="tele-grid">
+        <div class="tele-cell"><div class="tele-l">Frames</div><div id="tFrames" class="tele-v">0</div></div>
+        <div class="tele-cell"><div class="tele-l">Elapsed</div><div id="tTime" class="tele-v">0.0s</div></div>
+        <div class="tele-cell"><div class="tele-l">Status</div><div id="tStat" class="tele-v">Warm-up</div></div>
+      </div>
+      <div class="prog-track"><div id="expProgFill" class="prog-fill"></div></div>
+      <button id="expCancelBtn" type="button" class="btn-clear" style="width:100%;padding:8px;">Cancel Export</button>
+    </div>
+
+    <div id="expVerifyStage" class="exp-stage hidden">
+      <div class="exp-canvas-box" style="border-color:var(--green);"><video id="verifyVideo" controls autoplay loop playsinline></video></div>
+      <div class="tele-grid">
+        <div class="tele-cell"><div class="tele-l">Size</div><div id="vSize" class="tele-v">0 MB</div></div>
+        <div class="tele-cell"><div class="tele-l">Duration</div><div id="vDur" class="tele-v">0.0s</div></div>
+        <div class="tele-cell"><div class="tele-l">Format</div><div id="vFmt" class="tele-v">MP4</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;">
+        <button id="vDownBtn" type="button" class="btn btn-green">⬇ Download Again</button>
+        <button id="vCloseBtn" type="button" class="btn btn-sec">Close</button>
+      </div>
+    </div>
+
+    <video id="exportVideo" playsinline crossorigin="anonymous" class="exp-video-mount"></video>
+  </div>
+</div>
+
+<video id="sourceVideo" playsinline crossorigin="anonymous" class="hidden"></video>
+
+<script>
+(function () {
+  function showFatal(err) {
+    const pill = document.getElementById('statusPill');
+    if (pill) { pill.textContent = '● Error'; pill.className = 'status-pill err'; }
+    console.error('ClipFlow Init Error:', err);
+  }
+
+  function boot() {
+    try { init(); } catch (err) { showFatal(err); }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+
+  function init() {
+    const $ = id => document.getElementById(id);
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    const fmt = s => `${Math.max(0, Number(s) || 0).toFixed(1)}s`;
+    const MIN_D = 1.0, MAX_D = 30.0;
+    const apiKey = "";
+    const GEMINI_API = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+
+    function toast(msg, type) {
+      const box = $('toastBox');
+      if (!box) return;
+      const d = document.createElement('div');
+      d.className = `toast ${type || ''}`;
+      d.textContent = String(msg);
+      box.appendChild(d);
+      setTimeout(() => d.remove(), 3500);
+    }
+
+    function on(el, ev, fn) {
+      const node = typeof el === 'string' ? $(el) : el;
+      if (!node) return;
+      node.addEventListener(ev, e => {
+        try {
+          const res = fn(e);
+          if (res && typeof res.catch === 'function') res.catch(err => toast(err.message || 'Action failed', 'err'));
+        } catch (err) {
+          toast(err.message || 'Action failed', 'err');
+        }
+      });
+    }
+
+    const S = {
+      tab: 'rules',
+      videoFile: null, videoUrl: null, videoDur: 0, videoW: 1280, videoH: 720,
+      isPlaying: false, isExporting: false, expCancel: false,
+      playElapsed: 0, lastTs: 0,
+      quality: '720', format: 'auto', lastExpUrl: null, lastExpName: '',
+      shots: [], rules: null,
+      defDur: 8.0, distMode: 'even',
+      cFs: 44, cY: 22, cW: 86, cR: 20,
+      capShow: true, capScope: 'reel', capLang: 'Auto', capStyle: 'white', captions: [],
+      bgBlue: 0, bgColor: '#1d4ed8', bgBlur: 45, bgDim: 45, bgZoom: 115,
+      wmShow: true, wmImg: null, wmMode: 'auto', wmPick: '#ffffff',
+      wmProtectInside: true, wmCrop: true, wmWhite: false, wmShadow: true,
+      wmTol: 38, wmSm: 20, wmSz: 34, wmX: 50, wmY: 75, wmOp: 95,
+      reels: [], idx: -1
+    };
+
+    const srcVid = $('sourceVideo'), expVid = $('exportVideo');
+    srcVid.playsInline = true; srcVid.setAttribute('playsinline', '');
+    expVid.playsInline = true; expVid.setAttribute('playsinline', '');
+
+    const prevC = $('previewCanvas'), prevCtx = prevC.getContext('2d', { alpha: false });
+    const expC = $('exportCanvas'), expCtx = expC.getContext('2d', { alpha: false });
+
+    // Offscreen canvases
+    const blurC = document.createElement('canvas'); blurC.width = 90; blurC.height = 160;
+    const blurCtx = blurC.getContext('2d', { alpha: false });
+    const lastC = document.createElement('canvas'); lastC.width = 1280; lastC.height = 720;
+    const lastCtx = lastC.getContext('2d', { alpha: false });
+    let hasLast = false;
+    const hookCache = { key: '', c: document.createElement('canvas'), x: 0, y: 0 };
+    const wmSrcC = document.createElement('canvas');
+    const watermarkCanvas = document.createElement('canvas'); watermarkCanvas.width = 1; watermarkCanvas.height = 1;
+    let hasWm = false;
+
+    // Persistent Export Audio Graph
+    let expAudio = null;
+    function ensureExpAudio() {
+      if (!expAudio) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AC();
+        const src = ctx.createMediaElementSource(expVid);
+        const gain = ctx.createGain(); gain.gain.setValueAtTime(1, ctx.currentTime);
+        const comp = ctx.createDynamicsCompressor();
+        comp.threshold.setValueAtTime(-14, ctx.currentTime); comp.ratio.setValueAtTime(3, ctx.currentTime);
+        const dest = ctx.createMediaStreamDestination();
+        src.connect(gain); gain.connect(comp); comp.connect(dest);
+        // Permanent silent 20Hz keep-alive oscillator prevents audio muxer starvation
+        const osc = ctx.createOscillator(); osc.frequency.setValueAtTime(20, ctx.currentTime);
+        const kg = ctx.createGain(); kg.gain.setValueAtTime(0.0001, ctx.currentTime);
+        osc.connect(kg); kg.connect(dest); osc.start();
+        expAudio = { ctx, gain, dest };
+      }
+      return expAudio.ctx.state === 'suspended' ? expAudio.ctx.resume().then(() => expAudio) : Promise.resolve(expAudio);
+    }
+
+    // Utilities
+    function hexRgb(hex) {
+      const h = String(hex || '#1d4ed8').replace('#', '');
+      const n = parseInt(h.length === 3 ? h.split('').map(c => c + c).join('') : h, 16);
+      return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+    }
+    function rgbHex(r, g, b) {
+      return '#' + [r, g, b].map(v => clamp(Math.round(v), 0, 255).toString(16).padStart(2, '0')).join('');
+    }
+    function u8ToB64(bytes) {
+      let bin = '';
+      for (let i = 0; i < bytes.length; i += 8192) {
+        bin += String.fromCharCode.apply(null, bytes.subarray(i, Math.min(i + 8192, bytes.length)));
+      }
+      return btoa(bin);
+    }
+    function safeJson(raw) {
+      const s = String(raw || '').trim().replace(/^```(?:json)?/i, '').replace(/```$/i, '').trim();
+      try { return JSON.parse(s); } catch (_) {}
+      const m = s.match(/(\[[\s\S]*\]|\{[\s\S]*\})/);
+      if (m) { try { return JSON.parse(m[1]); } catch (_) {} }
+      return null;
+    }
+    async function callGemini(payload) {
+      let d = 1000;
+      for (let i = 0; i < 4; i++) {
+        const r = await fetch(GEMINI_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+        if (r.ok) return r.json();
+        if (r.status === 429 || r.status >= 500) { await new Promise(x => setTimeout(x, d)); d *= 2; continue; }
+        throw new Error(`Gemini API ${r.status}: ${(await r.text()).slice(0, 140)}`);
+      }
+      throw new Error('Gemini API timed out.');
+    }
+
+    // ================= 1. TABS =================
+    on('tabsNav', 'click', e => {
+      const b = e.target.closest('.tab-btn');
+      if (!b) return;
+      S.tab = b.dataset.tab;
+      document.querySelectorAll('.tab-btn').forEach(x => x.classList.toggle('active', x === b));
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === `pane-${S.tab}`));
+    });
+
+    // ================= 2. VIDEO UPLOAD & 10s DEMO =================
+    function loadVideo(file, name) {
+      if (S.videoUrl) URL.revokeObjectURL(S.videoUrl);
+      S.videoFile = file;
+      S.videoUrl = URL.createObjectURL(file);
+      srcVid.src = S.videoUrl; srcVid.load();
+      expVid.src = S.videoUrl; expVid.load();
+      srcVid.onloadedmetadata = () => {
+        S.videoDur = isFinite(srcVid.duration) && srcVid.duration > 0 ? srcVid.duration : 10;
+        S.videoW = srcVid.videoWidth || 1280; S.videoH = srcVid.videoHeight || 720;
+        $('videoMetaLbl').textContent = `${name || file.name} • ${fmt(S.videoDur)} (${S.videoW}×${S.videoH})`;
+        $('emptyOverlay').classList.add('hidden');
+        genReels(false);
+        playPreview();
+        toast(`Loaded "${name || file.name}"`, 'ok');
+      };
+    }
+    on('uploadVideoBtn', 'click', () => $('videoFileInput').click());
+    on('videoFileInput', 'change', e => { const f = e.target.files && e.target.files[0]; if (f) loadVideo(f); e.target.value = ''; });
+
+    on('loadDemoBtn', 'click', async () => {
+      const btn = $('loadDemoBtn');
+      btn.disabled = true; btn.textContent = 'Building 10s Demo...';
+      try {
+        const c = document.createElement('canvas'); c.width = 640; c.height = 360;
+        const g = c.getContext('2d');
+        const AC = window.AudioContext || window.webkitAudioContext;
+        const ac = new AC(); const dest = ac.createMediaStreamDestination();
+        const osc = ac.createOscillator(); const gn = ac.createGain();
+        osc.type = 'triangle'; gn.gain.setValueAtTime(0.08, ac.currentTime);
+        osc.connect(gn); gn.connect(dest); osc.start();
+        const notes = [261.6, 329.6, 392, 523.2, 440, 392, 329.6, 293.6];
+        for (let i = 0; i < 40; i++) osc.frequency.setValueAtTime(notes[i % notes.length], ac.currentTime + i * 0.25);
+
+        const stream = new MediaStream([...c.captureStream(30).getVideoTracks(), ...dest.stream.getAudioTracks()]);
+        const mimes = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp8,opus', 'video/webm'];
+        const chosen = mimes.find(m => typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m));
+        let rec;
+        try { rec = chosen ? new MediaRecorder(stream, { mimeType: chosen }) : new MediaRecorder(stream); }
+        catch (_) { rec = new MediaRecorder(stream); }
+        const chunks = [];
+        rec.ondataavailable = ev => { if (ev.data && ev.data.size) chunks.push(ev.data); };
+        rec.start();
+
+        const len = 10.0, t0 = performance.now();
+        await new Promise(res => {
+          const draw = () => {
+            const el = (performance.now() - t0) / 1000;
+            const gr = g.createLinearGradient(0, 0, 640, 360);
+            gr.addColorStop(0, `hsl(${(el * 42) % 360}, 65%, 24%)`);
+            gr.addColorStop(1, `hsl(${(el * 42 + 90) % 360}, 70%, 15%)`);
+            g.fillStyle = gr; g.fillRect(0, 0, 640, 360);
+            g.fillStyle = 'rgba(255,255,255,0.16)';
+            g.beginPath(); g.arc(320 + Math.sin(el * 2.5) * 180, 180 + Math.cos(el * 2) * 70, 56, 0, Math.PI * 2); g.fill();
+            g.fillStyle = '#fff'; g.font = '800 26px sans-serif'; g.textAlign = 'center';
+            g.fillText('VIRTUAL + REAL K-POP COLLAB', 320, 168);
+            g.font = '600 18px monospace'; g.fillStyle = '#bfdbfe';
+            g.fillText(`Demo Clip • ${el.toFixed(1)}s / 10.0s`, 320, 208);
+            if (el >= len) { osc.stop(); rec.stop(); res(); } else requestAnimationFrame(draw);
+          };
+          requestAnimationFrame(draw);
+        });
+        await new Promise(r => { rec.onstop = r; });
+        await ac.close();
+
+        if (!$('hooksTextarea').value.trim()) {
+          $('hooksTextarea').value = [
+            '* Nobody expected this virtual + real K-pop collab 😳',
+            '* Wait until you see the stage transition 🔥',
+            '* This 1-click workflow saves hours every week 🤯'
+          ].join('\n');
+          updTextBadge();
+        }
+        const outMime = rec.mimeType || chosen || 'video/webm';
+        const ext = outMime.includes('mp4') ? 'mp4' : 'webm';
+        const blob = new Blob(chunks, { type: outMime });
+        loadVideo(new File([blob], `ClipFlow_Demo.${ext}`, { type: outMime }), `ClipFlow_Demo.${ext}`);
+      } finally {
+        btn.disabled = false; btn.textContent = '🎬 Load Demo';
+      }
+    });
+
+    // ================= 3. TAB 1: RULES AI =================
+    function addShots(files) {
+      Array.from(files || []).filter(f => f.type && f.type.startsWith('image/')).forEach(f => {
+        const r = new FileReader();
+        r.onload = () => {
+          const url = String(r.result || '');
+          S.shots.push({ url, b64: url.split(',')[1] || '', mime: f.type || 'image/png' });
+          renderShots();
+        };
+        r.readAsDataURL(f);
+      });
+    }
+    function renderShots() {
+      $('rulesGalWrap').classList.toggle('hidden', !S.shots.length);
+      $('rulesCount').textContent = `${S.shots.length} screenshot${S.shots.length === 1 ? '' : 's'}`;
+      $('analyzeRulesBtn').disabled = !S.shots.length;
+      $('rulesThumbs').innerHTML = S.shots.map((s, i) => `<div class="thumb"><img src="${s.url}" /><button type="button" class="thumb-del" data-di="${i}">×</button></div>`).join('');
+    }
+    on('rulesDrop', 'click', () => $('rulesInput').click());
+    on('addMoreRulesBtn', 'click', () => $('rulesInput').click());
+    on('rulesInput', 'change', e => { addShots(e.target.files); e.target.value = ''; });
+    on('rulesDrop', 'dragover', e => { e.preventDefault(); $('rulesDrop').classList.add('over'); });
+    on('rulesDrop', 'dragleave', () => $('rulesDrop').classList.remove('over'));
+    on('rulesDrop', 'drop', e => { e.preventDefault(); $('rulesDrop').classList.remove('over'); addShots(e.dataTransfer.files); });
+    on('rulesThumbs', 'click', e => { const b = e.target.closest('[data-di]'); if (b) { S.shots.splice(+b.dataset.di, 1); renderShots(); } });
+
+    on(document, 'paste', e => {
+      const items = e.clipboardData && e.clipboardData.items;
+      if (!items) return;
+      const imgs = [];
+      for (const it of items) if (it.type && it.type.startsWith('image/')) { const f = it.getAsFile(); if (f) imgs.push(f); }
+      if (!imgs.length) return;
+      if (S.tab === 'rules') { addShots(imgs); toast(`Pasted ${imgs.length} screenshot(s)`, 'ok'); }
+      else if (S.tab === 'watermark') { loadWmFile(imgs[0]); toast('Pasted watermark image!', 'ok'); }
+    });
+
+    on('analyzeRulesBtn', 'click', async () => {
+      const btn = $('analyzeRulesBtn'); btn.disabled = true; btn.textContent = 'Analyzing...';
+      try {
+        const parts = [{ text: 'Analyze ALL campaign rule screenshots. Return ONLY JSON: {"hookStyle":"string","recommendedDuration":8,"pacing":"string","suggestedHooks":["hook 1","hook 2","hook 3"]}' }];
+        S.shots.forEach(s => parts.push({ inlineData: { mimeType: s.mime, data: s.b64 } }));
+        const res = await callGemini({ contents: [{ role: 'user', parts }], generationConfig: { responseMimeType: 'application/json' } });
+        const p = safeJson(res && res.candidates && res.candidates[0] && res.candidates[0].content && res.candidates[0].content.parts && res.candidates[0].content.parts[0] && res.candidates[0].content.parts[0].text) || {};
+        S.rules = {
+          hookStyle: p.hookStyle || 'Bold curiosity hook',
+          recommendedDuration: clamp(Number(p.recommendedDuration || p.targetDuration) || 8, MIN_D, MAX_D),
+          pacing: p.pacing || 'Fast cuts',
+          suggestedHooks: Array.isArray(p.suggestedHooks) ? p.suggestedHooks : []
+        };
+        $('ruleStyleIn').value = S.rules.hookStyle;
+        $('ruleDurIn').value = S.rules.recommendedDuration;
+        $('rulePacingIn').value = S.rules.pacing;
+        $('ruleHooksUl').innerHTML = S.rules.suggestedHooks.map(h => `<li>• ${h}</li>`).join('');
+        $('rulesOut').classList.remove('hidden');
+        toast('Campaign rules extracted!', 'ok');
+      } finally { btn.disabled = !S.shots.length; btn.textContent = 'Analyze Campaign Rules'; }
+    });
+
+    on('applyRulesBtn', 'click', () => {
+      if (!S.rules) return;
+      S.defDur = clamp(Number($('ruleDurIn').value) || 8, MIN_D, MAX_D);
+      updGDurUI();
+      if (S.rules.suggestedHooks.length) { $('hooksTextarea').value = S.rules.suggestedHooks.join('\n'); updTextBadge(); }
+      if (S.videoUrl) genReels(true);
+      toast('Applied rules & hooks!', 'ok');
+    });
+    on('clearRulesBtn', 'click', () => { S.shots = []; S.rules = null; renderShots(); $('rulesOut').classList.add('hidden'); toast('Rules tab cleared.'); });
+
+    // ================= 4. TAB 2: DURATION (1.0s - 30.0s DRAG BARS) =================
+    const d2p = d => clamp(((d - MIN_D) / (MAX_D - MIN_D)) * 100, 0, 100);
+    const p2d = r => Math.round(clamp(MIN_D + r * (MAX_D - MIN_D), MIN_D, MAX_D) * 10) / 10;
+
+    function updGDurUI() {
+      const pct = d2p(S.defDur);
+      $('gDurBadge').textContent = `${fmt(S.defDur)} / 30s`;
+      $('gDurFill').style.width = `${pct}%`;
+      $('gDurThumb').style.left = `${pct}%`;
+      document.querySelectorAll('#durPresets .pill').forEach(b => b.classList.toggle('active', Math.abs(+b.dataset.p - S.defDur) < 0.15));
+    }
+    (function () {
+      const bar = $('gDurBar'); let drag = false;
+      const upd = e => { const r = bar.getBoundingClientRect(); S.defDur = p2d(clamp((e.clientX - r.left) / Math.max(1, r.width), 0, 1)); updGDurUI(); };
+      on(bar, 'pointerdown', e => { drag = true; bar.setPointerCapture(e.pointerId); upd(e); });
+      on(bar, 'pointermove', e => { if (drag) upd(e); });
+      on(bar, 'pointerup', () => { drag = false; });
+      on(bar, 'pointercancel', () => { drag = false; });
+    })();
+    on('durPresets', 'click', e => { const b = e.target.closest('[data-p]'); if (b) { S.defDur = +b.dataset.p; updGDurUI(); } });
+    on('distModeSel', 'change', e => { S.distMode = e.target.value; });
+    on('applyGDurBtn', 'click', () => { if (!S.videoUrl) return toast('Load a video first.', 'err'); genReels(true); });
+
+    function renderDurList() {
+      $('durCountBadge').textContent = `${S.reels.length} reels`;
+      const list = $('perReelDurList');
+      if (!S.reels.length || !S.videoDur) {
+        list.innerHTML = `<div class="sub-box" style="text-align:center;color:var(--muted);font-size:11px;">Load a video or Demo to adjust reel durations.</div>`;
+        return;
+      }
+      const V = Math.max(0.5, S.videoDur);
+      list.innerHTML = S.reels.map((r, i) => {
+        const pct = d2p(r.duration), loop = r.duration > V + 0.05;
+        const lp = clamp((r.start / V) * 100, 0, 100), wp = clamp((Math.min(r.duration, V) / V) * 100, 4, 100 - lp);
+        return `<div class="dur-card ${i === S.idx ? 'active' : ''}" data-ri="${i}">
+          <div class="row">
+            <span class="lbl">#${r.id} ${(r.text || 'Reel').slice(0, 22)}</span>
+            <div class="row-wrap">
+              <span class="badge badge-amber ${loop ? '' : 'hidden'}" data-lb="${i}">Looping</span>
+              <span class="badge" data-dl="${i}">${fmt(r.duration)}</span>
+              <button type="button" class="btn btn-sec btn-sm" data-pr="${i}">▶</button>
+            </div>
+          </div>
+          <div class="drag-bar" data-db="${i}"><div class="drag-track"><div class="drag-fill" style="width:${pct}%"></div></div><div class="drag-thumb" style="left:${pct}%"></div></div>
+          <div class="tl-bar" data-tb="${i}"><div class="tl-win" style="left:${lp}%;width:${wp}%"><div class="tl-h l" data-tl="${i}"></div><div class="tl-h r" data-tr="${i}"></div></div></div>
+        </div>`;
+      }).join('');
+    }
+
+    let dragCtx = null;
+    on('perReelDurList', 'pointerdown', e => {
+      const pr = e.target.closest('[data-pr]'); if (pr) { selectReel(+pr.dataset.pr, true); return; }
+      const db = e.target.closest('[data-db]');
+      if (db) { dragCtx = { t: 'd', i: +db.dataset.db, el: db }; db.setPointerCapture(e.pointerId); doDrag(e); return; }
+      const tb = e.target.closest('[data-tb]');
+      if (tb) {
+        const i = +tb.dataset.tb, r = S.reels[i], rc = tb.getBoundingClientRect();
+        dragCtx = { t: 'tl', m: e.target.closest('[data-tl]') ? 'l' : (e.target.closest('[data-tr]') ? 'r' : 'm'), i, el: tb, sx: e.clientX, os: r.start, od: r.duration, w: Math.max(1, rc.width) };
+        tb.setPointerCapture(e.pointerId);
+      }
+    });
+    function doDrag(e) {
+      if (!dragCtx) return;
+      const r = S.reels[dragCtx.i], V = Math.max(0.5, S.videoDur);
+      if (!r) return;
+      if (dragCtx.t === 'd') {
+        const rc = dragCtx.el.getBoundingClientRect();
+        r.duration = p2d(clamp((e.clientX - rc.left) / Math.max(1, rc.width), 0, 1));
+        if (V >= r.duration && r.start + r.duration > V) r.start = Math.round(Math.max(0, V - r.duration) * 10) / 10;
+        r.end = Math.round((r.start + r.duration) * 10) / 10;
+      } else {
+        const dx = ((e.clientX - dragCtx.sx) / dragCtx.w) * V, wd = Math.min(dragCtx.od, V);
+        if (dragCtx.m === 'm') r.start = Math.round(clamp(dragCtx.os + dx, 0, Math.max(0, V - wd)) * 10) / 10;
+        else if (dragCtx.m === 'l') { const oe = Math.min(V, dragCtx.os + dragCtx.od); r.start = Math.round(clamp(dragCtx.os + dx, 0, Math.max(0, oe - MIN_D)) * 10) / 10; r.duration = Math.round(clamp(oe - r.start, MIN_D, MAX_D) * 10) / 10; }
+        else { const ne = clamp(dragCtx.os + dragCtx.od + dx, r.start + MIN_D, Math.min(V, r.start + MAX_D)); r.duration = Math.round(clamp(ne - r.start, MIN_D, MAX_D) * 10) / 10; }
+        r.end = Math.round((r.start + r.duration) * 10) / 10;
+      }
+      const card = $('perReelDurList').querySelector(`[data-ri="${dragCtx.i}"]`);
+      if (card) {
+        const pct = d2p(r.duration), lp = clamp((r.start / V) * 100, 0, 100), wp = clamp((Math.min(r.duration, V) / V) * 100, 4, 100 - lp);
+        card.querySelector(`[data-dl="${dragCtx.i}"]`).textContent = fmt(r.duration);
+        card.querySelector(`[data-lb="${dragCtx.i}"]`).classList.toggle('hidden', !(r.duration > V + 0.05));
+        card.querySelector('.drag-fill').style.width = `${pct}%`;
+        card.querySelector('.drag-thumb').style.left = `${pct}%`;
+        const w = card.querySelector('.tl-win'); w.style.left = `${lp}%`; w.style.width = `${wp}%`;
+      }
+      if (dragCtx.i === S.idx) { $('timeLbl').textContent = `0.0s / ${fmt(r.duration)}`; srcVid.currentTime = r.start; S.playElapsed = 0; renderFrame(); }
+    }
+    on('perReelDurList', 'pointermove', doDrag);
+    on('perReelDurList', 'pointerup', () => { if (dragCtx) { dragCtx = null; renderQueue(); } });
+    on('perReelDurList', 'pointercancel', () => { dragCtx = null; });
+    on('clearDurBtn', 'click', () => { S.defDur = 8.0; S.distMode = 'even'; $('distModeSel').value = 'even'; updGDurUI(); if (S.videoUrl) genReels(false); toast('Duration reset to 8.0s.'); });
+
+    // ================= 5. TAB 3: TEXT & SMART HOOKS =================
+    const getHooks = () => ($('hooksTextarea').value || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+    function updTextBadge() { const n = getHooks().length; $('textCountBadge').textContent = `${n} hooks → ${n} reels`; }
+    on('hooksTextarea', 'input', () => { updTextBadge(); if (S.videoUrl) genReels(false); });
+    on('genReelsBtn', 'click', () => { if (!S.videoUrl) return toast('Load a video first.', 'err'); genReels(true); });
+    on('cFs', 'input', e => { S.cFs = +e.target.value; $('cFsVal').textContent = `${S.cFs}px`; hookCache.key = ''; renderFrame(); });
+    on('cY', 'input', e => { S.cY = +e.target.value; $('cYVal').textContent = `${S.cY}%`; hookCache.key = ''; renderFrame(); });
+    on('cW', 'input', e => { S.cW = +e.target.value; $('cWVal').textContent = `${S.cW}%`; hookCache.key = ''; renderFrame(); });
+    on('cR', 'input', e => { S.cR = +e.target.value; $('cRVal').textContent = `${S.cR}px`; hookCache.key = ''; renderFrame(); });
+    on('clearTextBtn', 'click', () => {
+      $('hooksTextarea').value = ''; S.cFs = 44; S.cY = 22; S.cW = 86; S.cR = 20;
+      $('cFs').value = 44; $('cFsVal').textContent = '44px'; $('cY').value = 22; $('cYVal').textContent = '22%';
+      $('cW').value = 86; $('cWVal').textContent = '86%'; $('cR').value = 20; $('cRVal').textContent = '20px';
+      hookCache.key = ''; updTextBadge(); if (S.videoUrl) genReels(false); toast('Text tab cleared.');
+    });
+
+    async function runSmartHooks(mode) {
+      if (!S.videoUrl) return toast('Load a video first.', 'err');
+      const hooks = getHooks(), eff = (mode === 'match' && hooks.length) ? 'match' : 'detect';
+      toast('Sampling keyframes for Gemini AI...', 'ok');
+      const v = document.createElement('video'); v.src = S.videoUrl; v.muted = true; v.playsInline = true; v.setAttribute('playsinline', '');
+      await new Promise(r => { v.onloadedmetadata = r; v.load(); });
+      const c = document.createElement('canvas'); c.width = 280; c.height = 158; const g = c.getContext('2d');
+      const rulesCtx = S.rules ? ` Campaign style: ${S.rules.hookStyle}, pacing: ${S.rules.pacing}.` : '';
+      const parts = [{
+        text: eff === 'match'
+          ? `Match these ${hooks.length} hooks to the best timestamps in this ${S.videoDur.toFixed(1)}s video (target ${S.defDur}s).${rulesCtx} Hooks: ${hooks.join(' | ')}. Return ONLY JSON array: [{"start":0,"duration":${S.defDur},"hookText":"...","score":94}]`
+          : `Find 3 viral moments in this ${S.videoDur.toFixed(1)}s video.${rulesCtx} Return ONLY JSON array: [{"start":0,"duration":${S.defDur},"hookText":"* ... 🔥","score":95}]`
+      }];
+      for (let i = 0; i < 5; i++) {
+        const t = clamp((S.videoDur * (i + 0.5)) / 5, 0, Math.max(0.1, S.videoDur - 0.1));
+        await new Promise(r => { v.onseeked = r; v.currentTime = t; });
+        g.drawImage(v, 0, 0, 280, 158);
+        parts.push({ text: `Frame ${t.toFixed(1)}s:` }, { inlineData: { mimeType: 'image/jpeg', data: c.toDataURL('image/jpeg', 0.55).split(',')[1] } });
+      }
+      const res = await callGemini({ contents: [{ role: 'user', parts }], generationConfig: { responseMimeType: 'application/json' } });
+      const arr = safeJson(res && res.candidates && res.candidates[0] && res.candidates[0].content && res.candidates[0].content.parts && res.candidates[0].content.parts[0] && res.candidates[0].content.parts[0].text) || [];
+      if (!Array.isArray(arr) || !arr.length) throw new Error('No smart hooks returned.');
+      const V = Math.max(0.5, S.videoDur);
+      S.reels = arr.map((it, i) => {
+        const dur = clamp(Number(it.duration) || S.defDur, MIN_D, MAX_D);
+        const st = clamp(Number(it.start) || 0, 0, Math.max(0, V - 0.4));
+        return { id: i + 1, start: +st.toFixed(1), duration: +dur.toFixed(1), end: +(st + dur).toFixed(1), text: eff === 'match' ? (hooks[i] || it.hookText) : (it.hookText || `Hook #${i + 1}`), score: clamp(Math.round(Number(it.score) || 92), 60, 99) };
+      });
+      if (eff === 'detect') { $('hooksTextarea').value = S.reels.map(r => r.text).join('\n'); updTextBadge(); }
+      selectReel(0, false); renderDurList(); renderQueue(); updButtons();
+      toast(`AI Smart Hook Clip placed ${S.reels.length} reels!`, 'ok');
+    }
+    on('smartHookBtn', 'click', () => runSmartHooks(getHooks().length ? 'match' : 'detect'));
+    on('smartMatchBtn', 'click', () => runSmartHooks('match'));
+    on('smartDetectBtn', 'click', () => runSmartHooks('detect'));
+
+    // ================= 6. TAB 4: 2-TIER AUDIO/WAV AUTO VOICE CAPTIONS =================
+    function logCap(m) { const b = $('capLog'); b.classList.remove('hidden'); b.innerHTML += `<div>${m}</div>`; b.scrollTop = b.scrollHeight; }
+    function encodeWav(samples, sr) {
+      const buf = new ArrayBuffer(44 + samples.length * 2), v = new DataView(buf);
+      const ws = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+      ws(0, 'RIFF'); v.setUint32(4, 36 + samples.length * 2, true); ws(8, 'WAVE'); ws(12, 'fmt ');
+      v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+      v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+      ws(36, 'data'); v.setUint32(40, samples.length * 2, true);
+      for (let i = 0, o = 44; i < samples.length; i++, o += 2) { const s = clamp(samples[i], -1, 1); v.setInt16(o, s < 0 ? s * 0x8000 : s * 0x7FFF, true); }
+      return new Uint8Array(buf);
+    }
+    function downsample(ch, sr, tr, s0, s1) {
+      const len = Math.max(0, s1 - s0), outLen = Math.max(1, Math.floor((len / sr) * tr)), out = new Float32Array(outLen), rat = sr / tr;
+      for (let i = 0; i < outLen; i++) {
+        const idx = s0 + Math.min(Math.floor(i * rat), len - 1);
+        let sum = 0; for (let c = 0; c < ch.length; c++) sum += ch[c][idx];
+        out[i] = sum / ch.length;
+      }
+      return out;
+    }
+    async function captureWavTier2(url, st, en) {
+      const v = document.createElement('video'); v.src = url; v.playsInline = true; v.setAttribute('playsinline', ''); v.crossOrigin = 'anonymous';
+      await new Promise(r => { v.onloadedmetadata = r; v.load(); });
+      const AC = window.AudioContext || window.webkitAudioContext;
+      const ac = new AC();
+      const src = ac.createMediaElementSource(v);
+      const proc = ac.createScriptProcessor(4096, 1, 1);
+      const mute = ac.createGain(); mute.gain.setValueAtTime(0, ac.currentTime);
+      const chunks = [];
+      proc.onaudioprocess = ev => { chunks.push(new Float32Array(ev.inputBuffer.getChannelData(0))); };
+      src.connect(proc); proc.connect(mute); mute.connect(ac.destination);
+      v.currentTime = st;
+      await ac.resume(); await v.play();
+      const durMs = Math.min(20000, Math.max(1000, (en - st) * 1000));
+      await new Promise(r => setTimeout(r, durMs));
+      v.pause(); proc.disconnect(); src.disconnect();
+      const sr = ac.sampleRate; await ac.close();
+      const total = chunks.reduce((a, b) => a + b.length, 0);
+      const merged = new Float32Array(total);
+      let off = 0; chunks.forEach(c => { merged.set(c, off); off += c.length; });
+      const ds = downsample([merged], sr, 8000, 0, merged.length);
+      return encodeWav(ds, 8000);
+    }
+
+    on('genCapBtn', 'click', async () => {
+      if (!S.videoFile) return toast('Upload a video first.', 'err');
+      const btn = $('genCapBtn'); btn.disabled = true; $('capLog').innerHTML = '';
+      const r = S.reels[S.idx], useR = S.capScope === 'reel' && r;
+      const st = useR ? r.start : 0, en = useR ? Math.min(S.videoDur, r.start + r.duration) : Math.min(S.videoDur, 45);
+      logCap(`Extracting audio/wav (${st.toFixed(1)}s–${en.toFixed(1)}s)...`);
+      try {
+        let b64 = null;
+        try {
+          const ab = await S.videoFile.arrayBuffer();
+          const ac = new (window.AudioContext || window.webkitAudioContext)();
+          const dec = await ac.decodeAudioData(ab.slice(0)); await ac.close();
+          const ch = []; for (let c = 0; c < dec.numberOfChannels; c++) ch.push(dec.getChannelData(c));
+          const sr = (en - st) > 25 ? 8000 : 16000;
+          const mono = downsample(ch, dec.sampleRate, sr, Math.floor(st * dec.sampleRate), Math.min(dec.length, Math.floor(en * dec.sampleRate)));
+          b64 = u8ToB64(encodeWav(mono, sr));
+          logCap(`Tier 1 OK: ${sr / 1000}kHz WAV (${Math.round(b64.length * 0.75 / 1024)} KB)`);
+        } catch (e1) {
+          logCap(`Tier 1 skipped, running Tier 2 PCM capture...`);
+          const wav = await captureWavTier2(S.videoUrl, st, en);
+          b64 = u8ToB64(wav);
+          logCap(`Tier 2 OK: 8kHz WAV (${Math.round(b64.length * 0.75 / 1024)} KB)`);
+        }
+        logCap('Transcribing via Gemini AI...');
+        const lang = S.capLang === 'Auto' ? 'Match spoken language.' : `Output in ${S.capLang}.`;
+        const res = await callGemini({
+          contents: [{ role: 'user', parts: [{ text: `Transcribe speech/vocals into 2-5 word captions. ${lang} Return ONLY JSON array: [{"start":0.0,"end":2.0,"text":"..."}]. Return [] if no speech.` }, { inlineData: { mimeType: 'audio/wav', data: b64 } }] }],
+          generationConfig: { responseMimeType: 'application/json' }
+        });
+        const rawTxt = res && res.candidates && res.candidates[0] && res.candidates[0].content && res.candidates[0].content.parts && res.candidates[0].content.parts[0] && res.candidates[0].content.parts[0].text;
+        const parsed = safeJson(rawTxt) || [];
+        S.captions = (Array.isArray(parsed) ? parsed : []).map(c => ({ start: +((Number(c.start) || 0) + st).toFixed(1), end: +((Number(c.end) || 1.5) + st).toFixed(1), text: String(c.text || '').trim() })).filter(c => c.text);
+        if (S.captions.length) { S.capShow = true; $('capShowChk').checked = true; }
+        logCap(`Done! ${S.captions.length} caption(s) ready.`);
+        renderCaps(); renderFrame();
+        toast(S.captions.length ? `Generated ${S.captions.length} captions!` : 'No speech detected in clip.', S.captions.length ? 'ok' : 'err');
+      } finally { btn.disabled = false; }
+    });
+
+    function renderCaps() {
+      $('capCntLbl').textContent = `Captions (${S.captions.length})`;
+      $('capList').innerHTML = S.captions.length
+        ? S.captions.map((c, i) => `<div class="cap-row" data-ci="${i}"><input type="number" step="0.1" value="${c.start}" data-cf="start" /><input type="number" step="0.1" value="${c.end}" data-cf="end" /><input type="text" value="${c.text.replace(/"/g, '&quot;')}" data-cf="text" /><button type="button" class="btn-clear" style="padding:2px 6px;" data-cd="${i}">×</button></div>`).join('')
+        : `<div class="mono" style="text-align:center;padding:8px;">No captions yet.</div>`;
+    }
+    on('capShowChk', 'change', e => { S.capShow = e.target.checked; renderFrame(); });
+    on('capScopeSel', 'change', e => { S.capScope = e.target.value; });
+    on('capLangSel', 'change', e => { S.capLang = e.target.value; });
+    on('capStyleSel', 'change', e => { S.capStyle = e.target.value; renderFrame(); });
+    on('addCapBtn', 'click', () => { const b = (S.reels[S.idx] && S.reels[S.idx].start) || 0; S.captions.push({ start: +b.toFixed(1), end: +(b + 2).toFixed(1), text: 'New caption' }); renderCaps(); renderFrame(); });
+    on('capList', 'input', e => { const row = e.target.closest('[data-ci]'); if (!row) return; const c = S.captions[+row.dataset.ci], f = e.target.dataset.cf; c[f] = f === 'text' ? e.target.value : (+e.target.value || 0); renderFrame(); });
+    on('capList', 'click', e => { const d = e.target.closest('[data-cd]'); if (d) { S.captions.splice(+d.dataset.cd, 1); renderCaps(); renderFrame(); } });
+    on('clearCapBtn', 'click', () => { S.captions = []; $('capLog').classList.add('hidden'); renderCaps(); renderFrame(); toast('Captions cleared.'); });
+
+    // ================= 7. TAB 5: BACKGROUND =================
+    const BG_P = { none: [0, '#1d4ed8'], ice: [35, '#38bdf8'], electric: [50, '#2563eb'], navy: [65, '#1e3a8a'], midnight: [80, '#0f172a'] };
+    function updBg() {
+      $('bgBlueVal').textContent = `${S.bgBlue}%`; $('bgBlue').value = S.bgBlue; $('bgColor').value = S.bgColor;
+      $('bgBlurVal').textContent = `${S.bgBlur}%`; $('bgBlur').value = S.bgBlur;
+      $('bgDimVal').textContent = `${S.bgDim}%`; $('bgDim').value = S.bgDim;
+      $('bgZoomVal').textContent = `${S.bgZoom}%`; $('bgZoom').value = S.bgZoom;
+      renderFrame();
+    }
+    on('bgBlue', 'input', e => { S.bgBlue = +e.target.value; updBg(); });
+    on('bgColor', 'input', e => { S.bgColor = e.target.value; if (!S.bgBlue) S.bgBlue = 45; updBg(); });
+    on('bgPresets', 'click', e => {
+      const b = e.target.closest('[data-bp]'); if (!b) return;
+      [S.bgBlue, S.bgColor] = BG_P[b.dataset.bp];
+      document.querySelectorAll('#bgPresets .pill').forEach(x => x.classList.toggle('active', x === b));
+      updBg();
+    });
+    on('bgBlur', 'input', e => { S.bgBlur = +e.target.value; updBg(); });
+    on('bgDim', 'input', e => { S.bgDim = +e.target.value; updBg(); });
+    on('bgZoom', 'input', e => { S.bgZoom = +e.target.value; updBg(); });
+    on('clearBgBtn', 'click', () => { S.bgBlue = 0; S.bgColor = '#1d4ed8'; S.bgBlur = 45; S.bgDim = 45; S.bgZoom = 115; updBg(); toast('Background reset.'); });
+
+    // ================= 8. TAB 6: WATERMARK (OUTER-ONLY BFS BG REMOVER) =================
+    function loadWmFile(file) {
+      if (!file || !file.type || !file.type.startsWith('image/')) return;
+      const r = new FileReader();
+      r.onload = () => {
+        const img = new Image();
+        img.onload = () => { S.wmImg = img; S.wmShow = true; $('wmShowChk').checked = true; processWm(); toast('Watermark background removed!', 'ok'); };
+        img.src = String(r.result);
+      };
+      r.readAsDataURL(file);
+    }
+
+    function processWm() {
+      const pc = $('wmPreviewCanvas'), pctx = pc.getContext('2d');
+      if (!S.wmImg) {
+        hasWm = false; watermarkCanvas.width = 1; watermarkCanvas.height = 1;
+        pctx.clearRect(0, 0, pc.width, pc.height); $('wmEmptyHint').classList.remove('hidden'); renderFrame(); return;
+      }
+      $('wmEmptyHint').classList.add('hidden');
+      const sc = Math.min(1, 560 / Math.max(S.wmImg.width, S.wmImg.height));
+      const W = Math.max(1, Math.round(S.wmImg.width * sc)), H = Math.max(1, Math.round(S.wmImg.height * sc));
+      wmSrcC.width = W; wmSrcC.height = H;
+      const sctx = wmSrcC.getContext('2d', { willReadFrequently: true });
+      sctx.clearRect(0, 0, W, H); sctx.drawImage(S.wmImg, 0, 0, W, H);
+      const id = sctx.getImageData(0, 0, W, H), d = id.data;
+      const hardTol = S.wmTol * 1.45;
+      const softTol = hardTol + S.wmSm * 1.65;
+
+      if (S.wmMode !== 'orig') {
+        let br = 255, bg = 255, bb = 255;
+        if (S.wmMode === 'auto') {
+          const cs = [0, (W - 1) * 4, (H - 1) * W * 4, (H * W - 1) * 4];
+          let sr = 0, sg = 0, sb = 0, k = 0;
+          cs.forEach(i => { if (d[i + 3] > 20) { sr += d[i]; sg += d[i + 1]; sb += d[i + 2]; k++; } });
+          if (k) { br = sr / k; bg = sg / k; bb = sb / k; }
+        } else if (S.wmMode === 'black') { br = bg = bb = 0; }
+        else if (S.wmMode === 'pick') { const rgb = hexRgb(S.wmPick); br = rgb.r; bg = rgb.g; bb = rgb.b; }
+
+        const dist = i => Math.hypot(d[i] - br, d[i + 1] - bg, d[i + 2] - bb);
+
+        if (S.wmProtectInside) {
+          // 4-connected BFS Flood-Fill seeded strictly from outer perimeter
+          const total = W * H;
+          const outerMask = new Uint8Array(total);
+          const vis = new Uint8Array(total);
+          const q = new Int32Array(total);
+          let head = 0, tail = 0;
+
+          const seed = (x, y) => {
+            const p = y * W + x;
+            if (vis[p]) return;
+            const i = p * 4;
+            if (d[i + 3] < 20 || dist(i) <= hardTol) { vis[p] = 1; q[tail++] = p; }
+          };
+          for (let x = 0; x < W; x++) { seed(x, 0); seed(x, H - 1); }
+          for (let y = 1; y < H - 1; y++) { seed(0, y); seed(W - 1, y); }
+
+          while (head < tail) {
+            const p = q[head++];
+            outerMask[p] = 1;
+            d[p * 4 + 3] = 0;
+            const x = p % W, y = (p - x) / W;
+            if (x > 0) { const np = p - 1; if (!vis[np]) { const ni = np * 4; if (d[ni + 3] < 20 || dist(ni) <= hardTol) { vis[np] = 1; q[tail++] = np; } } }
+            if (x < W - 1) { const np = p + 1; if (!vis[np]) { const ni = np * 4; if (d[ni + 3] < 20 || dist(ni) <= hardTol) { vis[np] = 1; q[tail++] = np; } } }
+            if (y > 0) { const np = p - W; if (!vis[np]) { const ni = np * 4; if (d[ni + 3] < 20 || dist(ni) <= hardTol) { vis[np] = 1; q[tail++] = np; } } }
+            if (y < H - 1) { const np = p + W; if (!vis[np]) { const ni = np * 4; if (d[ni + 3] < 20 || dist(ni) <= hardTol) { vis[np] = 1; q[tail++] = np; } } }
+          }
+
+          // 1-to-2px outer boundary anti-aliasing & halo decontamination (never touches inside white)
+          if (S.wmSm > 0) {
+            const passes = S.wmSm > 35 ? 2 : 1;
+            const span = Math.max(1, softTol - hardTol);
+            let frontier = outerMask;
+            for (let pass = 0; pass < passes; pass++) {
+              const nextMask = new Uint8Array(frontier);
+              for (let y = 0; y < H; y++) {
+                const row = y * W;
+                for (let x = 0; x < W; x++) {
+                  const p = row + x;
+                  if (frontier[p]) continue;
+                  const adj = (x > 0 && frontier[p - 1]) || (x < W - 1 && frontier[p + 1]) || (y > 0 && frontier[p - W]) || (y < H - 1 && frontier[p + W]);
+                  if (!adj) continue;
+                  const i = p * 4;
+                  if (d[i + 3] === 0) continue;
+                  const ds = dist(i);
+                  if (ds <= softTol) {
+                    const t = clamp((ds - hardTol) / span, 0, 1);
+                    const af = t * t;
+                    d[i + 3] = Math.round(d[i + 3] * af);
+                    if (af > 0.05 && af < 0.98) {
+                      const inv = 1 / Math.max(0.25, af);
+                      d[i] = clamp(Math.round(br + (d[i] - br) * inv), 0, 255);
+                      d[i + 1] = clamp(Math.round(bg + (d[i + 1] - bg) * inv), 0, 255);
+                      d[i + 2] = clamp(Math.round(bb + (d[i + 2] - bb) * inv), 0, 255);
+                    }
+                    if (d[i + 3] < 24) nextMask[p] = 1;
+                  }
+                }
+              }
+              frontier = nextMask;
+            }
+          }
+        } else {
+          // Global color-distance removal
+          const span = Math.max(1, softTol - hardTol);
+          for (let i = 0; i < d.length; i += 4) {
+            if (!d[i + 3]) continue;
+            const ds = dist(i);
+            if (ds <= hardTol) d[i + 3] = 0;
+            else if (ds < softTol) d[i + 3] = Math.round(d[i + 3] * clamp((ds - hardTol) / span, 0, 1));
+          }
+        }
+      }
+
+      if (S.wmWhite) for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 0) d[i] = d[i + 1] = d[i + 2] = 255;
+      sctx.putImageData(id, 0, 0);
+
+      let x0 = 0, y0 = 0, x1 = W - 1, y1 = H - 1;
+      if (S.wmCrop) {
+        x0 = W; y0 = H; x1 = 0; y1 = 0; let f = false;
+        for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] > 12) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); f = true; }
+        if (!f) { x0 = 0; y0 = 0; x1 = W - 1; y1 = H - 1; }
+      }
+      const cw = Math.max(1, x1 - x0 + 1), ch = Math.max(1, y1 - y0 + 1);
+      watermarkCanvas.width = cw; watermarkCanvas.height = ch;
+      watermarkCanvas.getContext('2d').drawImage(wmSrcC, x0, y0, cw, ch, 0, 0, cw, ch);
+      hasWm = true;
+
+      pctx.clearRect(0, 0, pc.width, pc.height);
+      const ps = Math.min((pc.width - 16) / cw, (pc.height - 16) / ch);
+      pctx.drawImage(watermarkCanvas, (pc.width - cw * ps) / 2, (pc.height - ch * ps) / 2, cw * ps, ch * ps);
+      renderFrame();
+    }
+
+    on('wmDrop', 'click', () => $('wmInput').click());
+    on('wmInput', 'change', e => { const f = e.target.files && e.target.files[0]; if (f) loadWmFile(f); e.target.value = ''; });
+    on('wmDrop', 'dragover', e => { e.preventDefault(); $('wmDrop').classList.add('over'); });
+    on('wmDrop', 'dragleave', () => $('wmDrop').classList.remove('over'));
+    on('wmDrop', 'drop', e => { e.preventDefault(); $('wmDrop').classList.remove('over'); const f = e.dataTransfer.files && e.dataTransfer.files[0]; if (f) loadWmFile(f); });
+    on('sampleWmBtn', 'click', () => {
+      const c = document.createElement('canvas'); c.width = 520; c.height = 170; const g = c.getContext('2d');
+      g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, 520, 170);
+      const gr = g.createLinearGradient(34, 24, 486, 146);
+      gr.addColorStop(0, '#0f172a'); gr.addColorStop(1, '#312e81');
+      g.fillStyle = gr; rRect(g, 34, 24, 452, 122, 28); g.fill();
+      g.lineWidth = 4; g.strokeStyle = '#6366f1'; rRect(g, 34, 24, 452, 122, 28); g.stroke();
+      g.fillStyle = '#FFFFFF'; g.font = '900 44px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText('CLIPFLOW STUDIO', 260, 74);
+      g.fillStyle = '#e0e7ff'; g.font = '700 18px sans-serif';
+      g.fillText('OUTER WHITE GONE • INSIDE WHITE SAFE', 260, 118);
+      const img = new Image();
+      img.onload = () => {
+        S.wmImg = img; S.wmShow = true; S.wmProtectInside = true; S.wmWhite = false;
+        $('wmShowChk').checked = true; $('wmProtectInside').checked = true; $('wmWhite').checked = false;
+        processWm();
+        toast('Sample badge loaded — outer white removed, inside white text protected!', 'ok');
+      };
+      img.src = c.toDataURL('image/png');
+    });
+    on('wmShowChk', 'change', e => { S.wmShow = e.target.checked; renderFrame(); });
+    on('wmModes', 'click', e => {
+      const b = e.target.closest('[data-wm]'); if (!b) return;
+      S.wmMode = b.dataset.wm;
+      document.querySelectorAll('#wmModes .pill').forEach(x => x.classList.toggle('active', x === b));
+      $('wmPickWrap').classList.toggle('hidden', S.wmMode !== 'pick');
+      processWm();
+    });
+    on('wmPickColor', 'input', e => { S.wmPick = e.target.value; processWm(); });
+    on('wmPreviewCanvas', 'click', e => {
+      if (S.wmMode !== 'pick' || !S.wmImg) return;
+      const rc = e.target.getBoundingClientRect();
+      const sx = Math.min(wmSrcC.width - 1, Math.floor(clamp((e.clientX - rc.left) / Math.max(1, rc.width), 0, 1) * wmSrcC.width));
+      const sy = Math.min(wmSrcC.height - 1, Math.floor(clamp((e.clientY - rc.top) / Math.max(1, rc.height), 0, 1) * wmSrcC.height));
+      const px = wmSrcC.getContext('2d').getImageData(sx, sy, 1, 1).data;
+      S.wmPick = rgbHex(px[0], px[1], px[2]);
+      $('wmPickColor').value = S.wmPick;
+      processWm();
+      toast(`Sampled color ${S.wmPick}`, 'ok');
+    });
+    on('wmProtectInside', 'change', e => { S.wmProtectInside = e.target.checked; processWm(); });
+    on('wmCrop', 'change', e => { S.wmCrop = e.target.checked; processWm(); });
+    on('wmWhite', 'change', e => { S.wmWhite = e.target.checked; processWm(); });
+    on('wmShadow', 'change', e => { S.wmShadow = e.target.checked; renderFrame(); });
+    on('wmTol', 'input', e => { S.wmTol = +e.target.value; $('wmTolVal').textContent = S.wmTol; processWm(); });
+    on('wmSm', 'input', e => { S.wmSm = +e.target.value; $('wmSmVal').textContent = S.wmSm; processWm(); });
+    on('wmSz', 'input', e => { S.wmSz = +e.target.value; $('wmSzVal').textContent = `${S.wmSz}%`; renderFrame(); });
+    on('wmY', 'input', e => { S.wmY = +e.target.value; $('wmYVal').textContent = `${S.wmY}%`; renderFrame(); });
+    on('wmX', 'input', e => { S.wmX = +e.target.value; $('wmXVal').textContent = `${S.wmX}%`; renderFrame(); });
+    on('wmOp', 'input', e => { S.wmOp = +e.target.value; $('wmOpVal').textContent = `${S.wmOp}%`; renderFrame(); });
+    on('clearWmBtn', 'click', () => {
+      S.wmImg = null; S.wmShow = true; S.wmMode = 'auto'; S.wmProtectInside = true; S.wmCrop = true; S.wmWhite = false; S.wmShadow = true;
+      S.wmTol = 38; S.wmSm = 20; S.wmSz = 34; S.wmX = 50; S.wmY = 75; S.wmOp = 95;
+      $('wmShowChk').checked = true; $('wmProtectInside').checked = true; $('wmCrop').checked = true; $('wmWhite').checked = false; $('wmShadow').checked = true;
+      $('wmTol').value = 38; $('wmTolVal').textContent = '38'; $('wmSm').value = 20; $('wmSmVal').textContent = '20';
+      $('wmSz').value = 34; $('wmSzVal').textContent = '34%'; $('wmY').value = 75; $('wmYVal').textContent = '75%';
+      $('wmX').value = 50; $('wmXVal').textContent = '50%'; $('wmOp').value = 95; $('wmOpVal').textContent = '95%';
+      document.querySelectorAll('#wmModes .pill').forEach(x => x.classList.toggle('active', x.dataset.wm === 'auto'));
+      $('wmPickWrap').classList.add('hidden');
+      processWm(); toast('Watermark tab cleared.');
+    });
+
+    // ================= 9. REELS GENERATION & QUEUE =================
+    function genReels(notify) {
+      if (!S.videoDur) return;
+      const hooks = getHooks(), V = Math.max(0.5, S.videoDur), dur = clamp(S.defDur, MIN_D, MAX_D);
+      const n = hooks.length || Math.max(1, Math.min(4, Math.floor(V / dur) || 1));
+      const evenStep = n > 1 ? Math.max(0, V - Math.min(dur, V)) / (n - 1) : 0;
+      S.reels = Array.from({ length: n }, (_, i) => {
+        let st = 0;
+        if (S.distMode === 'seq') st = clamp(i * dur, 0, Math.max(0, V - 0.5));
+        else if (S.distMode === 'wrap') st = (i * dur) % Math.max(0.5, V);
+        else st = clamp(i * evenStep, 0, Math.max(0, V - 0.5));
+        st = Math.round(st * 10) / 10;
+        return { id: i + 1, start: st, duration: dur, end: Math.round((st + dur) * 10) / 10, text: hooks[i] || '', score: null };
+      });
+      selectReel(clamp(S.idx >= 0 ? S.idx : 0, 0, S.reels.length - 1), false);
+      renderDurList(); renderQueue(); updButtons();
+      if (notify) toast(`Generated ${S.reels.length} reel(s)!`, 'ok');
+    }
+    on('clipAllBtn', 'click', () => { if (!S.videoUrl) return toast('Load a video first.', 'err'); genReels(true); });
+
+    function selectReel(i, autoPlay) {
+      if (i < 0 || i >= S.reels.length) return;
+      S.idx = i; const r = S.reels[i];
+      $('reelBadge').textContent = `Reel ${i + 1} / ${S.reels.length}`;
+      $('scoreBadge').classList.toggle('hidden', !r.score);
+      if (r.score) $('scoreBadge').textContent = `AI ${r.score}`;
+      $('timeLbl').textContent = `0.0s / ${fmt(r.duration)}`;
+      $('scrubber').value = 0; S.playElapsed = 0;
+      srcVid.currentTime = r.start;
+      renderQueue(); renderDurList(); updButtons();
+      if (autoPlay) playPreview(); else setTimeout(renderFrame, 40);
+    }
+    function updButtons() {
+      const ok = S.reels.length > 0 && !!S.videoUrl;
+      $('exportAllBtn').disabled = !ok; $('exportOneBtn').disabled = !ok;
+      $('prevBtn').disabled = !ok || S.idx <= 0; $('nextBtn').disabled = !ok || S.idx >= S.reels.length - 1;
+    }
+    function renderQueue() {
+      $('queueCnt').textContent = String(S.reels.length);
+      $('queueSub').textContent = `${S.reels.length} reel${S.reels.length === 1 ? '' : 's'} ready`;
+      $('reelsQueue').innerHTML = S.reels.length
+        ? S.reels.map((r, i) => `<div class="q-card ${i === S.idx ? 'active' : ''}" data-qi="${i}">
+            <div class="row"><span class="badge">Reel #${r.id}</span><span class="mono">${fmt(r.start)}–${fmt(r.end)} (${fmt(r.duration)})</span></div>
+            <div class="q-txt">${r.text || '<span style="color:var(--muted)">No hook text</span>'}</div>
+            <div class="row">
+              ${r.score ? `<span class="badge badge-green">AI ${r.score}</span>` : '<span></span>'}
+              <div class="row-wrap">
+                <button type="button" class="btn btn-sec btn-sm" data-qp="${i}">▶</button>
+                <button type="button" class="btn btn-green btn-sm" data-qe="${i}">Export</button>
+              </div>
+            </div>
+          </div>`).join('')
+        : `<div class="mono" style="padding:10px;">Upload a video or click Load Demo to generate reels.</div>`;
+    }
+    on('reelsQueue', 'click', e => {
+      const eb = e.target.closest('[data-qe]'); if (eb) { exportReel(+eb.dataset.qe); return; }
+      const pb = e.target.closest('[data-qp]'); if (pb) { selectReel(+pb.dataset.qp, true); return; }
+      const qc = e.target.closest('[data-qi]'); if (qc) selectReel(+qc.dataset.qi, false);
+    });
+    on('prevBtn', 'click', () => { if (S.idx > 0) selectReel(S.idx - 1, false); });
+    on('nextBtn', 'click', () => { if (S.idx < S.reels.length - 1) selectReel(S.idx + 1, false); });
+
+    // ================= 10. 5-LAYER 9:16 RENDERER =================
+    function rRect(ctx, x, y, w, h, r) {
+      ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+    }
+    function wrapTxt(ctx, txt, maxW) {
+      const ws = txt.split(/\s+/), lines = []; let cur = '';
+      for (const w of ws) { const t = cur ? cur + ' ' + w : w; if (ctx.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; }
+      if (cur) lines.push(cur); return lines;
+    }
+    function getHookCard(text, W, H) {
+      const key = `${text}|${W}|${S.cFs}|${S.cY}|${S.cW}|${S.cR}`;
+      if (hookCache.key === key) return hookCache;
+      const sc = W / 1080, fs = Math.round(S.cFs * sc), px = Math.round(32 * sc), py = Math.round(24 * sc), rad = Math.round(S.cR * sc), pad = Math.round(24 * sc);
+      const maxW = Math.round(W * (S.cW / 100)), c = hookCache.c, g = c.getContext('2d');
+      g.font = `800 ${fs}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+      const lines = wrapTxt(g, text.trim(), maxW - px * 2);
+      let mw = 0; lines.forEach(l => { mw = Math.max(mw, g.measureText(l).width); });
+      const lh = Math.round(fs * 1.3), bw = Math.min(maxW, Math.max(Math.round(W * 0.4), Math.ceil(mw + px * 2))), bh = Math.ceil(lines.length * lh + py * 2);
+      c.width = bw + pad * 2; c.height = bh + pad * 2;
+      g.clearRect(0, 0, c.width, c.height);
+      g.shadowColor = 'rgba(0,0,0,0.35)'; g.shadowBlur = Math.round(18 * sc); g.shadowOffsetY = Math.round(7 * sc);
+      g.fillStyle = '#FFFFFF'; rRect(g, pad, pad, bw, bh, rad); g.fill();
+      g.shadowColor = 'transparent'; g.fillStyle = '#0a0a0f';
+      g.font = `800 ${fs}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      lines.forEach((l, i) => g.fillText(l, c.width / 2, pad + py + lh / 2 + i * lh));
+      hookCache.key = key; hookCache.x = Math.round((W - c.width) / 2); hookCache.y = Math.round(H * (S.cY / 100) - c.height / 2);
+      return hookCache;
+    }
+
+    function renderFrameTo(ctx, canvas, vid, reel, useLast, forceLast) {
+      const W = canvas.width, H = canvas.height, sc = W / 1080;
+      ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+      let src = null, vw = 0, vh = 0;
+      if (!forceLast && vid.readyState >= 2 && vid.videoWidth > 0) {
+        src = vid; vw = vid.videoWidth; vh = vid.videoHeight;
+        if (useLast) { if (lastC.width !== vw || lastC.height !== vh) { lastC.width = vw; lastC.height = vh; } lastCtx.drawImage(vid, 0, 0, vw, vh); hasLast = true; }
+      } else if (useLast && hasLast) { src = lastC; vw = lastC.width; vh = lastC.height; }
+
+      if (src && vw && vh) {
+        // Layer 1: Background (Cover + Zoom + Fast Blur + Blueness + Dim)
+        const ta = W / H, va = vw / vh;
+        let sx = 0, sy = 0, sw = vw, sh = vh;
+        if (va > ta) { sw = vh * ta; sx = (vw - sw) / 2; } else { sh = vw / ta; sy = (vh - sh) / 2; }
+        const z = S.bgZoom / 100, zw = sw / z, zh = sh / z, zx = sx + (sw - zw) / 2, zy = sy + (sh - zh) / 2;
+        if (S.bgBlur <= 2) ctx.drawImage(src, zx, zy, zw, zh, 0, 0, W, H);
+        else {
+          const bw = Math.max(18, Math.round(180 - S.bgBlur * 1.6)), bh = Math.max(32, Math.round(bw * 16 / 9));
+          if (blurC.width !== bw || blurC.height !== bh) { blurC.width = bw; blurC.height = bh; }
+          blurCtx.drawImage(src, zx, zy, zw, zh, 0, 0, bw, bh);
+          ctx.drawImage(blurC, 0, 0, W, H);
+        }
+        if (S.bgBlue > 0) { const rgb = hexRgb(S.bgColor); ctx.fillStyle = `rgba(${rgb.r},${rgb.g},${rgb.b},${(S.bgBlue / 100) * 0.72})`; ctx.fillRect(0, 0, W, H); }
+        if (S.bgDim > 0) { ctx.fillStyle = `rgba(0,0,0,${S.bgDim / 100})`; ctx.fillRect(0, 0, W, H); }
+
+        // Layer 2: Crisp Center Video
+        const fgH = Math.min(Math.round(H * 0.46), Math.round(W * (vh / vw)));
+        ctx.drawImage(src, 0, 0, vw, vh, 0, Math.round((H - fgH) / 2), W, fgH);
+      }
+
+      // Layer 3: Top Hook Card
+      if (reel && reel.text && reel.text.trim()) { const hc = getHookCard(reel.text, W, H); ctx.drawImage(hc.c, hc.x, hc.y); }
+
+      // Layer 4: Watermark (Default X=50%, Y=75% below center video)
+      if (S.wmShow && hasWm && watermarkCanvas.width > 1) {
+        const tw = Math.round(W * (S.wmSz / 100)), th = Math.round(tw * (watermarkCanvas.height / watermarkCanvas.width));
+        const wx = Math.round(W * (S.wmX / 100) - tw / 2), wy = Math.round(H * (S.wmY / 100) - th / 2);
+        ctx.save(); ctx.globalAlpha = clamp(S.wmOp / 100, 0.05, 1);
+        if (S.wmShadow) { ctx.shadowColor = 'rgba(0,0,0,0.55)'; ctx.shadowBlur = Math.round(14 * sc); ctx.shadowOffsetY = Math.round(4 * sc); }
+        ctx.drawImage(watermarkCanvas, wx, wy, tw, th); ctx.restore();
+      }
+
+      // Layer 5: Auto Voice Captions
+      if (S.capShow && S.captions.length) {
+        const t = vid.currentTime || 0, cap = S.captions.find(c => t >= c.start && t <= c.end);
+        if (cap && cap.text) {
+          const fs = Math.round(46 * sc), lh = Math.round(fs * 1.24);
+          ctx.font = `900 ${fs}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          const lines = wrapTxt(ctx, cap.text, W * 0.84), baseY = Math.round(H * 0.84) - ((lines.length - 1) * lh) / 2;
+          if (S.capStyle === 'pill') {
+            let mw = 0; lines.forEach(l => { mw = Math.max(mw, ctx.measureText(l).width); });
+            ctx.fillStyle = 'rgba(0,0,0,0.78)'; rRect(ctx, (W - mw - 36 * sc) / 2, baseY - lh / 2 - 10 * sc, mw + 36 * sc, lines.length * lh + 20 * sc, 16 * sc); ctx.fill();
+            ctx.fillStyle = '#fff'; lines.forEach((l, i) => ctx.fillText(l, W / 2, baseY + i * lh));
+          } else {
+            ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(4, Math.round(9 * sc)); ctx.strokeStyle = 'rgba(0,0,0,0.92)';
+            ctx.fillStyle = S.capStyle === 'yellow' ? '#fde047' : '#fff';
+            lines.forEach((l, i) => { ctx.strokeText(l, W / 2, baseY + i * lh); ctx.fillText(l, W / 2, baseY + i * lh); });
+          }
+        }
+      }
+    }
+    const renderFrame = () => renderFrameTo(prevCtx, prevC, srcVid, S.reels[S.idx] || null, false, false);
+
+    // ================= 11. PREVIEW PLAYBACK =================
+    let rafId = null;
+    function playPreview() {
+      if (!S.videoUrl || S.isExporting) return;
+      const r = S.reels[S.idx]; if (!r) return;
+      const safeEnd = Math.max(0.2, S.videoDur - 0.18);
+      if (S.playElapsed >= r.duration - 0.05) { S.playElapsed = 0; srcVid.currentTime = Math.min(r.start, Math.max(0, safeEnd - 0.2)); }
+      S.isPlaying = true; S.lastTs = performance.now(); $('playBtn').textContent = '⏸ Pause';
+      srcVid.play().catch(() => {}); cancelAnimationFrame(rafId);
+      const loop = now => {
+        if (!S.isPlaying || S.isExporting) return;
+        S.playElapsed += Math.min(0.1, (now - S.lastTs) / 1000); S.lastTs = now;
+        if (S.playElapsed >= r.duration - 0.05) { S.playElapsed = 0; srcVid.currentTime = Math.min(r.start, Math.max(0, safeEnd - 0.2)); if (srcVid.paused) srcVid.play().catch(() => {}); }
+        else if (srcVid.ended || srcVid.currentTime >= safeEnd) { srcVid.currentTime = 0.04; srcVid.play().catch(() => {}); }
+        $('timeLbl').textContent = `${fmt(S.playElapsed)} / ${fmt(r.duration)}`;
+        $('scrubber').value = clamp((S.playElapsed / Math.max(0.1, r.duration)) * 100, 0, 100);
+        renderFrame(); rafId = requestAnimationFrame(loop);
+      };
+      rafId = requestAnimationFrame(loop);
+    }
+    function pausePreview() { S.isPlaying = false; srcVid.pause(); cancelAnimationFrame(rafId); $('playBtn').textContent = '▶ Play'; }
+    on('playBtn', 'click', () => S.isPlaying ? pausePreview() : playPreview());
+    on('scrubber', 'input', e => {
+      const r = S.reels[S.idx]; if (!r) return;
+      S.playElapsed = (+e.target.value / 100) * r.duration;
+      srcVid.currentTime = (r.start + S.playElapsed) % Math.max(0.5, S.videoDur);
+      $('timeLbl').textContent = `${fmt(S.playElapsed)} / ${fmt(r.duration)}`; renderFrame();
+    });
+    on('muteBtn', 'click', () => { srcVid.muted = !srcVid.muted; $('muteBtn').textContent = srcVid.muted ? '🔇' : '🔊'; });
+
+    // ================= 12. ZERO-STUTTER / NON-FREEZING EXPORT =================
+    on('qualitySel', 'change', e => { S.quality = e.target.value; });
+    on('formatSel', 'change', e => { S.format = e.target.value; });
+    on('expCancelBtn', 'click', () => { S.expCancel = true; });
+    on('vDownBtn', 'click', () => { if (S.lastExpUrl) dl(S.lastExpUrl, S.lastExpName); });
+    on('vCloseBtn', 'click', () => { $('verifyVideo').pause(); $('exportModal').classList.remove('open'); });
+    function dl(url, name) { const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
+    function pickMime() {
+      const mp4 = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4'];
+      const webm = ['video/webm;codecs=vp8,opus', 'video/webm'];
+      const list = S.format === 'webm' ? [...webm, ...mp4] : [...mp4, ...webm];
+      if (typeof MediaRecorder === 'undefined' || !MediaRecorder.isTypeSupported) return '';
+      return list.find(m => MediaRecorder.isTypeSupported(m)) || '';
+    }
+    function seekV(v, t) {
+      return new Promise(res => {
+        let ok = false; const fn = () => { if (!ok) { ok = true; v.removeEventListener('seeked', fn); res(); } };
+        v.addEventListener('seeked', fn); v.currentTime = Math.max(0, t); setTimeout(fn, 800);
+      });
+    }
+
+    async function exportReel(idx, batch) {
+      if (S.isExporting) return;
+      const r = S.reels[idx]; if (!r || !S.videoUrl) return;
+      S.isExporting = true; S.expCancel = false; hasLast = false; pausePreview();
+
+      const hd = S.quality === '1080'; expC.width = hd ? 1080 : 720; expC.height = hd ? 1920 : 1280;
+      const chosenMime = pickMime();
+      $('exportModal').classList.add('open'); $('expLiveStage').classList.remove('hidden'); $('expVerifyStage').classList.add('hidden');
+      $('expTitle').textContent = batch ? `Exporting Reel ${batch}` : `Exporting Reel #${r.id}`;
+      $('expBadge').textContent = hd ? '1080p' : '720p';
+      $('expProgFill').style.width = '0%'; $('tStat').textContent = 'Warm-up';
+
+      let iv = null, cStream = null;
+      try {
+        const ag = await ensureExpAudio();
+        expVid.muted = false; expVid.volume = 1; expVid.loop = false;
+        const safeEnd = Math.max(0.2, S.videoDur - 0.18);
+        const startT = Math.min(r.start, Math.max(0, safeEnd - 0.2));
+        ag.gain.gain.setValueAtTime(0.0001, ag.ctx.currentTime);
+        await seekV(expVid, startT);
+        await ag.ctx.resume(); await expVid.play();
+
+        // Pre-roll warm-up (2 frames + 150ms)
+        renderFrameTo(expCtx, expC, expVid, r, true, false);
+        await new Promise(x => requestAnimationFrame(() => requestAnimationFrame(x)));
+        await new Promise(x => setTimeout(x, 150));
+
+        cStream = expC.captureStream(30);
+        const mixed = new MediaStream([...cStream.getVideoTracks(), ...ag.dest.stream.getAudioTracks()]);
+        let rec;
+        try {
+          const opts = { videoBitsPerSecond: hd ? 7500000 : 4500000 };
+          if (chosenMime) opts.mimeType = chosenMime;
+          rec = new MediaRecorder(mixed, opts);
+        } catch (_) {
+          rec = new MediaRecorder(mixed);
+        }
+        const chunks = [];
+        rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+        try { rec.start(250); } catch (_) { rec.start(); }
+
+        const actualMime = rec.mimeType || chosenMime || 'video/webm';
+        const ext = actualMime.includes('mp4') ? 'mp4' : 'webm';
+        $('expBadge').textContent = `${ext.toUpperCase()} • ${hd ? '1080p' : '720p'}`;
+
+        const tStart = performance.now(), target = Math.max(0.5, r.duration);
+        ag.gain.gain.linearRampToValueAtTime(1.0, ag.ctx.currentTime + 0.02);
+        $('tStat').textContent = 'Recording';
+
+        let frames = 0, seeking = false, stopping = false, faded = false, pending = false, finalDur = target;
+        await new Promise(resolve => {
+          rec.onstop = () => { if (iv) clearInterval(iv); expVid.pause(); if (cStream) cStream.getTracks().forEach(t => t.stop()); resolve(); };
+          iv = setInterval(() => {
+            if (pending) return; pending = true;
+            requestAnimationFrame(() => {
+              pending = false;
+              renderFrameTo(expCtx, expC, expVid, r, true, seeking); frames++;
+              if (stopping) return;
+              const el = (performance.now() - tStart) / 1000;
+              $('tFrames').textContent = frames; $('tTime').textContent = `${el.toFixed(1)}s`;
+              $('expProgFill').style.width = `${clamp((el / target) * 100, 0, 100)}%`;
+              if (expVid.paused && !seeking && !expVid.ended) expVid.play().catch(() => {});
+              if (!seeking && (expVid.ended || expVid.currentTime >= safeEnd) && el < target - 0.08) {
+                seeking = true;
+                const onS = () => { expVid.removeEventListener('seeked', onS); seeking = false; if (!stopping) expVid.play().catch(() => {}); };
+                expVid.addEventListener('seeked', onS); expVid.currentTime = 0.04;
+                setTimeout(() => { if (seeking) { expVid.removeEventListener('seeked', onS); seeking = false; if (!stopping) expVid.play().catch(() => {}); } }, 350);
+              }
+              if (!faded && el >= target - 0.06) { faded = true; ag.gain.gain.linearRampToValueAtTime(0.0001, ag.ctx.currentTime + 0.05); }
+              if (S.expCancel || el >= target) { stopping = true; finalDur = el; $('tStat').textContent = 'Saving'; if (rec.state !== 'inactive') rec.stop(); }
+            });
+          }, 33);
+        });
+
+        if (S.expCancel) { $('exportModal').classList.remove('open'); toast('Export cancelled.'); return; }
+        const blob = new Blob(chunks, { type: actualMime });
+        if (S.lastExpUrl) URL.revokeObjectURL(S.lastExpUrl);
+        S.lastExpUrl = URL.createObjectURL(blob); S.lastExpName = `ClipFlow_Reel${r.id}.${ext}`;
+        dl(S.lastExpUrl, S.lastExpName);
+        toast(`Exported Reel #${r.id} (${ext.toUpperCase()})!`, 'ok');
+        if (!batch) {
+          $('expLiveStage').classList.add('hidden'); $('expVerifyStage').classList.remove('hidden');
+          $('expTitle').textContent = `Export Ready — Reel #${r.id}`;
+          $('vSize').textContent = `${(blob.size / 1048576).toFixed(2)} MB`;
+          $('vDur').textContent = `${finalDur.toFixed(1)}s`; $('vFmt').textContent = ext.toUpperCase();
+          $('verifyVideo').src = S.lastExpUrl; $('verifyVideo').load();
+        }
+      } finally {
+        if (iv) clearInterval(iv); if (cStream) cStream.getTracks().forEach(t => t.stop());
+        S.isExporting = false; renderFrame();
+      }
+    }
+    on('exportOneBtn', 'click', () => { if (S.idx >= 0) exportReel(S.idx, ''); });
+    on('exportAllBtn', 'click', async () => {
+      if (S.isExporting || !S.reels.length) return;
+      S.expCancel = false;
+      for (let i = 0; i < S.reels.length; i++) {
+        if (S.expCancel) break;
+        await exportReel(i, `${i + 1}/${S.reels.length}`);
+        await new Promise(x => setTimeout(x, 300));
+      }
+      if (!S.expCancel) { $('exportModal').classList.remove('open'); toast(`Exported all ${S.reels.length} reels!`, 'ok'); }
+    });
+
+    // Final UI Sync & Ready Indicator
+    updGDurUI(); updTextBadge(); updBg();
+    const pill = $('statusPill');
+    if (pill) { pill.textContent = '● Ready'; pill.className = 'status-pill ready'; }
+  }
+})();
+</script>
+</body>
+</html>
